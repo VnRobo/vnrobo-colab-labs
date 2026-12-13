@@ -44,9 +44,14 @@ Select the files in `onnx-export` after extracting your own ZIP, or [save prepar
 Chọn các tệp trên trong thư mục `onnx-export` sau khi giải nén ZIP của bạn. Hoặc [lưu prepare_lab.py](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/prepare_lab.py) cạnh ZIP và chạy lệnh ngoại tuyến sau với Python từ 3.10.
 
 ```bash
+python3 prepare_lab.py --check-only vnrobo-g1-training-evidence.zip
 python3 prepare_lab.py vnrobo-g1-training-evidence.zip
 ```
 
-The tool creates a new `g1-lab-…` folder beside the ZIP. It checks sizes, the two hashes in the manifest and the sample count. It never executes the actor. Use your own archive and let Control Lab verify the model.
+The first command checks your ZIP without writing files. It checks sizes, both hashes, the pinned G1 scene and control contract, joint order, and all 98 samples. Each sample must contain 103 observations and 29 actions. If you see `Sample 98, actions`, the last sample failed. Export and download again from the current notebook. Keep your original ZIP private.
 
-Công cụ tạo thư mục mới `g1-lab-…` cạnh ZIP, kiểm tra dung lượng, hai mã băm trong manifest và số lượng mẫu. Công cụ không chạy mô hình. Chỉ dùng ZIP của chính bạn và để Control Lab kiểm tra mô hình.
+Run the second command to repeat the checks and copy just the four inputs to a new `g1-lab-…` folder beside the ZIP. The tool never runs the actor. Control Lab still needs to compare the model outputs with the reference actions.
+
+Lệnh đầu kiểm tra ZIP mà không ghi tệp. Công cụ kiểm tra dung lượng, hai mã băm, cảnh G1, cấu hình điều khiển, thứ tự khớp và cả 98 mẫu. Mỗi mẫu cần 103 giá trị quan sát và 29 giá trị hành động. Nếu thấy `Sample 98, actions`, phần hành động của mẫu cuối có lỗi. Hãy xuất và tải lại từ notebook hiện tại. Giữ riêng ZIP gốc.
+
+Chạy lệnh thứ hai để kiểm tra lại và chép đúng bốn tệp vào thư mục mới `g1-lab-…` cạnh ZIP. Công cụ không chạy mô hình. Control Lab vẫn cần đối chiếu đầu ra của mô hình với các hành động tham chiếu.
