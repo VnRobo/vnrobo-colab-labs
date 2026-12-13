@@ -23,3 +23,9 @@ The [control contract](control-contract.json) records the scene, joint order, ti
 
 - [MuJoCo Playground G1 source](https://github.com/google-deepmind/mujoco_playground/tree/4057c147714b6ac09b395377f1a1724bbeacc4d3/mujoco_playground/_src/locomotion/g1)
 - [MuJoCo Menagerie Unitree G1 source](https://github.com/google-deepmind/mujoco_menagerie/tree/1b86ece576591213e2b666ebf59508454200ca97/unitree_g1)
+
+## What happens after import? · Sau khi nhập thì sao?
+
+Predict whether passing all 98 checks means the robot will stand. Open the custom scene, press **Run**, and note the simulated time and stop reason. In a reference run with the Control Lab controller and MuJoCo WASM 3.3.8, the robot tipped over after 69 steps (1.38 simulated seconds). The graph matched the reference calculations, but it never learned balance. Your timing may vary.
+
+Hãy dự đoán liệu robot có đứng vững sau khi vượt qua 98 lần kiểm tra. Mở cảnh mô phỏng, cho chạy rồi ghi lại thời gian mô phỏng và lý do dừng. Trong lần thử với bộ điều khiển Control Lab và MuJoCo WASM 3.3.8, robot ngã sau 69 bước (1,38 giây mô phỏng). Phép tính của mô hình khớp với kết quả tham chiếu nhưng mô hình chưa học giữ thăng bằng. Thời điểm dừng của bạn có thể khác.
