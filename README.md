@@ -2,6 +2,20 @@
 
 [Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
 
+## Try an ONNX import without a GPU · Thử nhập ONNX không cần GPU
+
+[Download the G1 demo ZIP · Tải ZIP mẫu G1](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/demo/g1-import-demo.zip) (9 KB)
+
+1. Extract the ZIP and open `onnx-export`. Sign in to [Control Lab](https://app.vnrobo.com/en/dashboard/control-lab).
+2. Under **Check your exported policy**, select the [four files](#four-files) together. The browser compares 98 samples locally. Look for **Actor check passed** and an actor SHA-256 starting with `93bde0db`.
+3. Try **Open custom policy scene** to explore the simulator. This model is untrained and may fall. Use it only to practice importing files in the simulator. Never deploy it to hardware.
+
+1. Giải nén ZIP và mở thư mục `onnx-export`. Đăng nhập [Control Lab tiếng Việt](https://app.vnrobo.com/dashboard/control-lab).
+2. Trong **Kiểm tra policy đã xuất**, chọn cùng lúc [bốn tệp](#four-files). Trình duyệt đối chiếu 98 mẫu ngay trên máy. Tìm dòng **Actor đạt kiểm tra** và mã SHA-256 của actor bắt đầu bằng `93bde0db`.
+3. Chọn **Mở scene cho policy riêng** để thử mô phỏng. Mô hình chưa qua huấn luyện nên robot có thể ngã. Chỉ dùng để tập nhập tệp trong mô phỏng. Không dùng trên robot thật.
+
+[How the demo works · Cách tạo bộ mẫu](demo/README.md)
+
 ## Fleet Monitor · CPU
 
 [Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab. Ở bài tập tiếp theo, thử đổi tuổi tín hiệu từ 6 phút về 5 phút khi pin còn 9% và so sánh cảnh báo.
