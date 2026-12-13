@@ -4,15 +4,20 @@
 
 ## Try an ONNX import without a GPU · Thử nhập ONNX không cần GPU
 
-[Download the G1 demo ZIP · Tải ZIP mẫu G1](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/demo/g1-import-demo.zip) (9 KB)
+**1 · [Run the CPU exercise in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb) · [Thử trên CPU trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb)**
 
-1. Extract the ZIP and open `onnx-export`. Sign in to [Control Lab](https://app.vnrobo.com/en/dashboard/control-lab).
-2. Under **Check your exported policy**, select the [four files](#four-files) together. The browser compares 98 samples locally. Look for **Actor check passed** and an actor SHA-256 starting with `93bde0db`.
-3. Try **Open custom policy scene** to explore the simulator. This model is untrained and may fall. Use it only to practice importing files in the simulator. Never deploy it to hardware.
+Compare 98 samples before training. Change one reference action and see when the error crosses the limit. The exercise uses an untrained model and synthetic inputs. No VnRobo account needed. Google may require sign-in. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) for Jupyter.
 
-1. Giải nén ZIP và mở thư mục `onnx-export`. Đăng nhập [Control Lab tiếng Việt](https://app.vnrobo.com/dashboard/control-lab).
-2. Trong **Kiểm tra policy đã xuất**, chọn cùng lúc [bốn tệp](#four-files). Trình duyệt đối chiếu 98 mẫu ngay trên máy. Tìm dòng **Actor đạt kiểm tra** và mã SHA-256 của actor bắt đầu bằng `93bde0db`.
-3. Chọn **Mở scene cho policy riêng** để thử mô phỏng. Mô hình chưa qua huấn luyện nên robot có thể ngã. Chỉ dùng để tập nhập tệp trong mô phỏng. Không dùng trên robot thật.
+Đối chiếu 98 mẫu trước khi huấn luyện. Thay một giá trị tham chiếu để xem khi nào sai số vượt ngưỡng. Bài tập dùng mô hình chưa huấn luyện và dữ liệu giả lập. Không cần tài khoản VnRobo. Google có thể yêu cầu đăng nhập. Bạn cũng có thể [tải notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) để chạy trong Jupyter.
+
+**2 · Try the same model in the browser · Thử cùng mô hình trong trình duyệt**
+
+- Sign in to [Control Lab](https://app.vnrobo.com/en/dashboard/control-lab). Under **Check your exported policy**, choose **Try the sample model**. Look for **Actor check passed**, 98 samples and an actor SHA-256 starting with `93bde0db`. Choose **Open custom policy scene** to explore the simulation.
+- Đăng nhập [Control Lab tiếng Việt](https://app.vnrobo.com/dashboard/control-lab). Trong **Kiểm tra policy đã xuất**, chọn **Thử với mô hình mẫu**. Tìm dòng **Actor đạt kiểm tra**, 98 mẫu và SHA-256 bắt đầu bằng `93bde0db`. Chọn **Mở scene cho policy riêng** để thử mô phỏng.
+
+The robot may fall. Use only in simulation. Never deploy to hardware. Robot có thể ngã. Chỉ dùng trong mô phỏng, không dùng trên robot thật.
+
+**Optional · Tùy chọn** — [Download the G1 demo ZIP · Tải ZIP mẫu G1](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/demo/g1-import-demo.zip) (9 KB). To practice manual import, extract it and select the [four files](#four-files) in `onnx-export` together. Để tập nhập thủ công, giải nén và chọn cùng lúc [bốn tệp](#four-files) trong `onnx-export`.
 
 [How the demo works · Cách tạo bộ mẫu](demo/README.md)
 
