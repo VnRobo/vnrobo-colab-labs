@@ -23,9 +23,9 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
-[Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab. Ở bài tập tiếp theo, thử đổi tuổi tín hiệu từ 6 phút về 5 phút khi pin còn 9% và so sánh cảnh báo.
+[Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab. Ở bài tập tiếp theo, thử đổi tuổi tín hiệu từ 6 phút về 5 phút khi pin còn 9% và so sánh cảnh báo. Sau đó dự đoán robot nào đứng đầu danh sách cảnh báo và thử gửi tín hiệu mới trong mô phỏng ba robot.
 
-[Try two battery readings](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) in a CPU runtime. No robot or Fleet account is required. Both heartbeats stay inside the runtime. In the next exercise, compare alerts at 9% battery when the reading is six minutes old versus five. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/fleet_trial.ipynb) and open it in Jupyter with Python 3 and requests.
+[Try two battery readings](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) in a CPU runtime. No robot or Fleet account is required. Both heartbeats stay inside the runtime. In the next exercise, compare alerts at 9% battery when the reading is six minutes old versus five. Then predict which alert comes first in a three-robot fleet and simulate a fresh heartbeat. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/fleet_trial.ipynb) and open it in Jupyter with Python 3 and requests.
 
 ## Try G1 first
 

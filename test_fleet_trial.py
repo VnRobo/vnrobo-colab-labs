@@ -12,7 +12,8 @@ class FleetTrialTests(unittest.TestCase):
         ids = [cell["id"] for cell in notebook["cells"]]
         self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 2)
+        self.assertEqual(len(cells), 3)
+        self.queue = "".join(cells[2]["source"])
         for cell in cells:
             self.assertEqual(cell["outputs"], [])
         self.practice = "".join(cells[1]["source"])
@@ -49,3 +50,28 @@ class FleetTrialTests(unittest.TestCase):
         for values in [(-1, 0), (11, 50), (0, -1), (0, 101), (0.5, 1), (0, True)]:
             with self.subTest(values=values), self.assertRaises(ValueError):
                 sample(*values)
+
+    def test_alert_order_and_recovery(self):
+        with self.assertRaisesRegex(RuntimeError, "Run the alert cell"):
+            exec(self.queue, {})
+        scope = {}
+        with patch("builtins.print") as output, patch("requests.get") as network:
+            exec(self.practice, scope)
+            exec(self.queue, scope)
+            original = [
+                ("AMR-02", "low_battery", "warning", 2),
+                ("AMR-01", "no_heartbeat", "warning", 6),
+                ("AMR-01", "low_battery", "info", 6),
+            ]
+            self.assertEqual(scope["before"], original)
+            self.assertEqual(scope["after"], [("AMR-01", "low_battery", "critical", 0), original[0]])
+            output.assert_any_call("Xem lại dòng 1 / Check row 1")
+            again = self.queue.replace('prediction = "AMR-01"', 'prediction = "AMR-02"')
+            exec(again.replace("new_battery = 9", "new_battery = 45"), scope)
+            output.assert_any_call("Đúng / Correct")
+            self.assertEqual(scope["before"], original)
+            self.assertEqual(scope["after"], original[:1])
+            self.assertEqual(scope["fleet_queue"](2, 12)[0][0], "AMR-01")
+            with self.assertRaises(ValueError):
+                scope["fleet_queue"](0, 101)
+            network.assert_not_called()
