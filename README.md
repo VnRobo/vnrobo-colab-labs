@@ -2,13 +2,21 @@
 
 [Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
 
+## Start with two readings · Bắt đầu với hai số đo
+
+[Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
+
+How can a sensor miss a 20 mm deviation? Change when it samples a synthetic trace. Compare the result with the two checkpoints in [G1 Preview](https://app.vnrobo.com/en/lab-preview#lab-preview-worksheet). Python 3, CPU only. Colab may require Google sign-in.
+
+Vì sao cảm biến có thể bỏ sót sai lệch 20 mm? Thử đổi thời điểm lấy mẫu trên dữ liệu giả lập rồi đối chiếu với hai mốc trong [G1 Preview tiếng Việt](https://app.vnrobo.com/lab-preview#lab-preview-worksheet). Chỉ cần Python 3 và CPU. Colab có thể yêu cầu đăng nhập Google.
+
 ## Try an ONNX import without a GPU · Thử nhập ONNX không cần GPU
 
 **1 · [Run the CPU exercise in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb) · [Thử trên CPU trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb)**
 
-Compare 98 samples before training. Change one reference action and see when the error crosses the limit. Then find two swapped joint columns and check your repair against all 98 samples. Then find two swapped joint columns and check your repair against all 98 samples. The exercise uses an untrained model and synthetic inputs. No VnRobo account needed. Google may require sign-in. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) for Jupyter.
+Compare 98 samples before training. Change one reference action and see when the error crosses the limit. Then find two swapped joint columns and check your repair against all 98 samples. The exercise uses an untrained model and synthetic inputs. No VnRobo account needed. Google may require sign-in. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) for Jupyter.
 
-Đối chiếu 98 mẫu trước khi huấn luyện. Thay một giá trị tham chiếu để xem khi nào sai số vượt ngưỡng. Sau đó tìm hai cột khớp bị đảo vị trí và kiểm tra cách sửa trên cả 98 mẫu. Sau đó tìm hai cột khớp bị đảo vị trí và kiểm tra cách sửa trên cả 98 mẫu. Bài tập dùng mô hình chưa huấn luyện và dữ liệu giả lập. Không cần tài khoản VnRobo. Google có thể yêu cầu đăng nhập. Bạn cũng có thể [tải notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) để chạy trong Jupyter.
+Đối chiếu 98 mẫu trước khi huấn luyện. Thay một giá trị tham chiếu để xem khi nào sai số vượt ngưỡng. Sau đó tìm hai cột khớp bị đảo vị trí và kiểm tra cách sửa trên cả 98 mẫu. Bài tập dùng mô hình chưa huấn luyện và dữ liệu giả lập. Không cần tài khoản VnRobo. Google có thể yêu cầu đăng nhập. Bạn cũng có thể [tải notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) để chạy trong Jupyter.
 
 **2 · Try the same model in the browser · Thử cùng mô hình trong trình duyệt**
 
@@ -29,7 +37,7 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Try G1 first
 
-[Explore a sample run](https://app.vnrobo.com/en/lab-preview) in your browser without signing in or using a GPU. To train your own policy, open the notebook above. If Colab cannot load it, download the notebook and upload it to Colab.
+[Explore a sample run](https://app.vnrobo.com/en/lab-preview) in your browser without signing in or using a GPU. To train your own policy, open [the training notebook](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb). If Colab cannot load it, download the notebook and upload it to Colab.
 
 1. Select a GPU runtime with Python 3.11 or later. Check your Colab limits and charges before starting. Run setup and inspect the environment first. After a requested restart, resume at the runtime check.
 2. Start PPO training when ready. To use the resulting checkpoint in Control Lab, run **Evaluate the checkpoint**, then **Export the actor to ONNX**. Run the download cell again after export, before disconnecting.
