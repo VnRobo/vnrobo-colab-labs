@@ -1,2 +1,46 @@
-# vnrobo-colab-labs
-Public, learner-owned Google Colab notebooks for VnRobo simulation labs.
+# VnRobo · G1 Control Lab
+
+[Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
+
+## Try G1 first
+
+[Explore a sample run](https://app.vnrobo.com/en/lab-preview) in your browser without signing in or using a GPU. To train your own policy, open the notebook above. If Colab cannot load it, download the notebook and upload it to Colab.
+
+1. Select a GPU runtime with Python 3.11 or later. Check your Colab limits and charges before starting. Run setup and inspect the environment first. After a requested restart, resume at the runtime check.
+2. Start PPO training when ready. To use the resulting checkpoint in Control Lab, run **Evaluate the checkpoint**, then **Export the actor to ONNX**. Run the download cell again after export, before disconnecting.
+3. Keep the evidence ZIP private. It can contain logs, local paths and checkpoints. Prepare just the [four files](#four-files) below.
+4. Sign in to [Control Lab](https://app.vnrobo.com/en/dashboard/control-lab). Under **Check your exported policy**, select all four files together. After the browser verifies them, choose **Open custom policy scene**.
+
+An interrupted run may still produce a ZIP for diagnosis. If the export is missing, check the training and evaluation results. The Playground scene differs from the built-in Unitree scene. A successful import does not establish that the robot can walk or that a policy is safe on hardware.
+
+## Tiếng Việt
+
+[Xem lượt chạy G1 mẫu](https://app.vnrobo.com/lab-preview) ngay trên trình duyệt, không cần đăng nhập hay GPU. Để tự huấn luyện, [mở Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb). Nếu Colab không mở được từ GitHub, [tải notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) rồi tải lên Colab.
+
+1. Chọn GPU và Python từ 3.11. Kiểm tra hạn mức và chi phí Colab trước khi chạy. Cài đặt rồi kiểm tra môi trường. Nếu Colab yêu cầu khởi động lại, tiếp tục từ ô kiểm tra runtime.
+2. Khi sẵn sàng, chạy ô huấn luyện PPO. Để dùng kết quả trong Lab, chạy lần lượt **Evaluate the checkpoint** và **Export the actor to ONNX**. Chạy lại ô tải ZIP sau khi xuất và trước khi ngắt kết nối.
+3. Giữ riêng tệp ZIP vì có thể chứa nhật ký, đường dẫn trên máy và checkpoint. Chuẩn bị [bốn tệp](#four-files) bên dưới.
+4. Đăng nhập [Control Lab tiếng Việt](https://app.vnrobo.com/dashboard/control-lab). Trong **Kiểm tra policy đã xuất**, chọn cùng lúc cả bốn tệp. Sau khi trình duyệt kiểm tra xong, chọn **Mở scene cho policy riêng**.
+
+Lượt chạy bị ngắt vẫn có thể tạo ZIP để tìm lỗi. Nếu thiếu tệp xuất, hãy xem lại kết quả huấn luyện và đánh giá. Cảnh Playground khác cảnh Unitree tích hợp. Nhập thành công chưa chứng minh robot đi được hoặc đủ an toàn để chạy trên phần cứng.
+
+## Four files
+
+| File · Tệp | Purpose · Nội dung |
+| --- | --- |
+| `actor.onnx` | Policy network · Mạng điều khiển |
+| `manifest.json` | Model details and hashes · Thông tin và mã băm |
+| `control-contract.json` | Sensor and action order · Thứ tự cảm biến và hành động |
+| `parity-vectors.json` | 98 reference samples · 98 mẫu đối chiếu |
+
+Select the files in `onnx-export` after extracting your own ZIP, or [save prepare_lab.py](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/prepare_lab.py) beside the ZIP and run this offline command with Python 3.10 or later.
+
+Chọn các tệp trên trong thư mục `onnx-export` sau khi giải nén ZIP của bạn. Hoặc [lưu prepare_lab.py](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/prepare_lab.py) cạnh ZIP và chạy lệnh ngoại tuyến sau với Python từ 3.10.
+
+```bash
+python3 prepare_lab.py vnrobo-g1-training-evidence.zip
+```
+
+The tool creates a new `g1-lab-…` folder beside the ZIP. It checks sizes, the two hashes in the manifest and the sample count. It never executes the actor. Use your own archive and let Control Lab verify the model.
+
+Công cụ tạo thư mục mới `g1-lab-…` cạnh ZIP, kiểm tra dung lượng, hai mã băm trong manifest và số lượng mẫu. Công cụ không chạy mô hình. Chỉ dùng ZIP của chính bạn và để Control Lab kiểm tra mô hình.
