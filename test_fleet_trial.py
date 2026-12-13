@@ -9,6 +9,8 @@ from unittest.mock import MagicMock, patch
 class FleetTrialTests(unittest.TestCase):
     def setUp(self):
         notebook = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())
+        ids = [cell["id"] for cell in notebook["cells"]]
+        self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
         self.assertEqual(len(cells), 2)
         for cell in cells:
