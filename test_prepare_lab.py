@@ -1,5 +1,5 @@
 """Synthetic fixtures only. No network, accelerator or ONNX runtime needed."""
-import hashlib
+import math
 import json
 import io
 from pathlib import Path
@@ -9,7 +9,7 @@ from unittest.mock import patch
 import warnings
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from prepare_lab import LIMITS, REVISION, SCENE_SHA, main, prepare
+from prepare_lab import LIMITS, main, prepare, read_export
 
 
 class PrepareTests(unittest.TestCase):
@@ -17,28 +17,19 @@ class PrepareTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.archive = Path(tmp.name) / "sample.zip"
-        joints = [f"joint_{i}" for i in range(29)]
-        contract = json.dumps({"jointOrder": joints}).encode()
-        # Substitute only the fixture's pin. Still compute both file digests.
-        pin = patch("prepare_lab.CONTRACT_SHA", hashlib.sha256(contract).hexdigest())
-        pin.start()
-        self.addCleanup(pin.stop)
-        sample = {"obs": [[0] * 103], "actions": [[0.5] * 29]}
-        self.files = {
-            "actor.onnx": b"fixture",
-            "control-contract.json": contract,
-            "parity-vectors.json": json.dumps([sample] * 98).encode(),
-        }
-        self.files["manifest.json"] = json.dumps({
-            "format": "vnrobo-playground-onnx-v1", "environment": "G1JoystickFlatTerrain",
-            "playgroundRevision": REVISION, "sceneSha256": SCENE_SHA, "actionJointsInOrder": joints,
-            "input": {"name": "obs", "dtype": "float32", "shape": [1, 103]},
-            "output": {"name": "actions", "dtype": "float32", "shape": [1, 29]},
-            "opset": 17, "irVersion": 9,
-            "controlContractFile": "control-contract.json", "paritySamples": 98,
-            "sha256": hashlib.sha256(self.files["actor.onnx"]).hexdigest(),
-            "controlContractSha256": hashlib.sha256(self.files["control-contract.json"]).hexdigest(),
-        }).encode()
+        self.demo = Path(__file__).resolve().parent / "demo" / "g1-import-demo.zip"
+        self.files = read_export(self.demo)
+
+    def test_public_demo_matches_source_and_reference(self):
+        with ZipFile(self.demo) as bundle:
+            self.assertEqual(sorted(bundle.namelist()), sorted("onnx-export/" + n for n in LIMITS))
+        self.assertEqual(self.files["control-contract.json"],
+                         self.demo.with_name("control-contract.json").read_bytes())
+        rows = json.loads(self.files["parity-vectors.json"])
+        self.assertEqual(len({tuple(row["obs"][0]) for row in rows}), 98)
+        for row in rows:
+            for x, actual in zip(row["obs"][0][12:41], row["actions"][0]):
+                self.assertAlmostEqual(math.tanh(-x / 8), actual, places=7)
 
     def write_zip(self):
         with ZipFile(self.archive, "w", compression=ZIP_DEFLATED) as bundle:
