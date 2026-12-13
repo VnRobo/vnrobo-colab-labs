@@ -4,9 +4,9 @@
 
 ## Fleet Monitor · CPU
 
-[Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab.
+[Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab. Ở bài tập tiếp theo, thử đổi tuổi tín hiệu từ 6 phút về 5 phút khi pin còn 9% và so sánh cảnh báo.
 
-[Try two battery readings](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) in a CPU runtime. No robot or Fleet account is required. Both heartbeats stay inside the runtime. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/fleet_trial.ipynb) and open it in Jupyter with Python 3 and requests.
+[Try two battery readings](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) in a CPU runtime. No robot or Fleet account is required. Both heartbeats stay inside the runtime. In the next exercise, compare alerts at 9% battery when the reading is six minutes old versus five. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/fleet_trial.ipynb) and open it in Jupyter with Python 3 and requests.
 
 ## Try G1 first
 

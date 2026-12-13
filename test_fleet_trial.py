@@ -1,4 +1,4 @@
-"""Check the executable notebook cell without downloading or running remote code."""
+"""Check the executable notebook cells without downloading or running remote code."""
 
 import json
 import unittest
@@ -10,8 +10,10 @@ class FleetTrialTests(unittest.TestCase):
     def setUp(self):
         notebook = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 1)
-        self.assertEqual(cells[0]["outputs"], [])
+        self.assertEqual(len(cells), 2)
+        for cell in cells:
+            self.assertEqual(cell["outputs"], [])
+        self.practice = "".join(cells[1]["source"])
         self.code = "".join(cells[0]["source"])
 
     def test_corrupt_downloads_stop_before_execution(self):
@@ -26,3 +28,22 @@ class FleetTrialTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
                     exec(self.code, {})
                 run.assert_not_called()
+
+    def test_sample_alerts(self):
+        scope = {}
+        with patch("builtins.print") as output:
+            exec(self.practice, scope)
+        sample = scope["fleet_sample"]
+        missing = ("no_heartbeat", "warning")
+        history = ("low_battery", "info")
+        self.assertEqual(scope["alerts"], [missing, history])
+        self.assertEqual(output.call_count, 3)
+        self.assertEqual(sample(5, 9), [("low_battery", "critical")])
+        self.assertEqual(sample(5, 10), [("low_battery", "warning")])
+        self.assertEqual(sample(0, 19), [("low_battery", "warning")])
+        self.assertEqual(sample(0, 20), [])
+        self.assertEqual(sample(6, 20), [missing])
+        self.assertEqual(sample(10, 0), [missing, history])
+        for values in [(-1, 0), (11, 50), (0, -1), (0, 101), (0.5, 1), (0, True)]:
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                sample(*values)
