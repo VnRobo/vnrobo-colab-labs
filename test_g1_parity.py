@@ -43,3 +43,30 @@ class ParityExercise(unittest.TestCase):
                 self.assertTrue((original == state["expected"]).all())
             with self.assertRaises(ValueError):
                 exec(CODE["experiment"].replace("joint = 29", "joint = 0"), state)
+
+    @unittest.skipUnless(importlib.util.find_spec("onnxruntime"), "Install onnxruntime to run CPU inference")
+    def test_find_swapped_columns_and_retry_without_changing_inputs(self):
+        state = {}
+        archive = (ROOT / "demo/g1-import-demo.zip").read_bytes()
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(archive)), redirect_stdout(io.StringIO()):
+            for key in ("runtime", "sample", "compare"):
+                exec(CODE[key], state)
+            actual, expected = state["actual"].copy(), state["expected"].copy()
+            for case, (left, right) in enumerate([(4, 10), (19, 26), (1, 29)], start=1):
+                exec(CODE["order"].replace("case = 1", f"case = {case}"), state)
+                trial = state["trial"].copy()
+                self.assertEqual(set(state["flagged"][:, 1]), {left - 1, right - 1})
+                self.assertNotIn(0, state["flagged"][:, 0])
+                self.assertGreater(len(state["flagged"]), 2)
+                for a, b, correct in [(1, 2, False), (right, left, True), (left, right, True)]:
+                    code = CODE["order-check"].replace("first = 4", f"first = {a}")
+                    exec(code.replace("second = 10", f"second = {b}"), state)
+                    self.assertEqual(state["remaining"].size == 0, correct)
+                    self.assertTrue((trial == state["trial"]).all())
+                self.assertTrue((actual == state["actual"]).all())
+                self.assertTrue((expected == state["expected"]).all())
+            for a, b in [(0, 1), (1, 30), (2, 2), (1.5, 2), (True, 3)]:
+                with self.assertRaises(ValueError):
+                    state["swap_columns"](actual, a, b)
+            with self.assertRaises(ValueError):
+                exec(CODE["order"].replace("case = 1", "case = 0"), state)
