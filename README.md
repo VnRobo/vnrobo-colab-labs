@@ -2,6 +2,12 @@
 
 [Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
 
+## Fleet Monitor · CPU
+
+[Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab.
+
+[Try two battery readings](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) in a CPU runtime. No robot or Fleet account is required. Both heartbeats stay inside the runtime. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/fleet_trial.ipynb) and open it in Jupyter with Python 3 and requests.
+
 ## Try G1 first
 
 [Explore a sample run](https://app.vnrobo.com/en/lab-preview) in your browser without signing in or using a GPU. To train your own policy, open the notebook above. If Colab cannot load it, download the notebook and upload it to Colab.
