@@ -6,9 +6,9 @@
 
 **1 · [Run the CPU exercise in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb) · [Thử trên CPU trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_parity.ipynb)**
 
-Compare 98 samples before training. Change one reference action and see when the error crosses the limit. The exercise uses an untrained model and synthetic inputs. No VnRobo account needed. Google may require sign-in. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) for Jupyter.
+Compare 98 samples before training. Change one reference action and see when the error crosses the limit. Then find two swapped joint columns and check your repair against all 98 samples. Then find two swapped joint columns and check your repair against all 98 samples. The exercise uses an untrained model and synthetic inputs. No VnRobo account needed. Google may require sign-in. You can also [download the notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) for Jupyter.
 
-Đối chiếu 98 mẫu trước khi huấn luyện. Thay một giá trị tham chiếu để xem khi nào sai số vượt ngưỡng. Bài tập dùng mô hình chưa huấn luyện và dữ liệu giả lập. Không cần tài khoản VnRobo. Google có thể yêu cầu đăng nhập. Bạn cũng có thể [tải notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) để chạy trong Jupyter.
+Đối chiếu 98 mẫu trước khi huấn luyện. Thay một giá trị tham chiếu để xem khi nào sai số vượt ngưỡng. Sau đó tìm hai cột khớp bị đảo vị trí và kiểm tra cách sửa trên cả 98 mẫu. Sau đó tìm hai cột khớp bị đảo vị trí và kiểm tra cách sửa trên cả 98 mẫu. Bài tập dùng mô hình chưa huấn luyện và dữ liệu giả lập. Không cần tài khoản VnRobo. Google có thể yêu cầu đăng nhập. Bạn cũng có thể [tải notebook](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_parity.ipynb) để chạy trong Jupyter.
 
 **2 · Try the same model in the browser · Thử cùng mô hình trong trình duyệt**
 
