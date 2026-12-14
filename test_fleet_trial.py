@@ -37,7 +37,7 @@ class FleetTrialTests(unittest.TestCase):
         self.assertIn("75 robots", lines[-1])
         self.assertEqual(load(75, 8, 60), (480, 36000, 2))
         self.assertEqual(load(75, 8, 30), (960, 72000, 3))
-        for seconds in (30, 60, 120):
+        for seconds in (5, 15, 30, 60, 120):
             for robots in (1, seconds - 1, seconds, seconds + 1, 2 * seconds):
                 counts = Counter(t for i in range(robots) for t in range(i % seconds, 3600, seconds))
                 self.assertEqual(load(robots, 1, seconds),
@@ -57,7 +57,7 @@ class FleetTrialTests(unittest.TestCase):
             for hours in (1, 8, 24):
                 for cap in (0, 17999, 18000, 35999, 36000, 40000, 71999, 72000):
                     rows, best = compare(robots, hours, cap)
-                    self.assertEqual([row[0] for row in rows], [30, 60, 120])
+                    self.assertEqual([row[0] for row in rows], [5, 15, 30, 60, 120])
                     for period, total, peak, margin in rows:
                         self.assertEqual(total, robots * len(range(0, hours * 3600, period)))
                         self.assertEqual(margin, cap - total)
@@ -68,8 +68,35 @@ class FleetTrialTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(75, 8, bad)
 
+    def test_shift_gap_and_budget_must_both_fit(self):
+        scope = {}
+        with patch("builtins.print"):
+            exec(self.shift, scope)
+        compare = scope["compare_intervals"]
+        for gap in range(5, 121):
+            for budget in (0, 18000, 40000, 71999, 72000, 144000, 432000):
+                rows, choice = compare(75, 8, budget, gap)
+                self.assertEqual(len(rows), 5)
+                possible = [period for period in (5, 15, 30, 60, 120)
+                            if period <= gap and 75 * 8 * 3600 <= budget * period]
+                self.assertEqual(choice and choice[0], min(possible, default=None))
+        for gap in (4, 121, True, 30.0, "60", None):
+            with self.assertRaises(ValueError):
+                compare(75, 8, 40000, gap)
+
+    def test_gap_conflict_reports_shortfall_without_quote(self):
+        for gap, minimum, extra in [(30, "72,000", "32,000"), (29, "144,000", "104,000")]:
+            with patch("builtins.print") as output, patch("socket.socket") as network:
+                exec(self.shift.replace("max_gap_s = 120", f"max_gap_s = {gap}"), {})
+                network.assert_not_called()
+            lines = [call.args[0] for call in output.call_args_list if call.args]
+            self.assertIn(f"Minimum sends: {minimum}", lines[-1])
+            self.assertIn(f"Extra sends needed: {extra}", lines[-1])
+            self.assertFalse(any("Xin báo giá" in line or "Please quote" in line for line in lines))
+
     def test_quote_uses_fastest_or_is_withheld(self):
-        for limit, period, total in [(72000, 30, "72,000"), (36000, 60, "36,000"),
+        for limit, period, total in [(432000, 5, "432,000"), (144000, 15, "144,000"),
+                                     (72000, 30, "72,000"), (36000, 60, "36,000"),
                                      (35999, 120, "18,000"), (17999, None, None)]:
             with patch("builtins.print") as output, patch("socket.socket") as network:
                 exec(self.shift.replace("send_limit = 40000", f"send_limit = {limit}"), {})
