@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Walk to Grasp · VnRobo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1040px;padding:1rem clamp(1rem,4vw,3rem) 3rem;background:#f4f6f6;color:#112f43;font:1rem/1.5 system-ui,sans-serif}
+header,.row,footer{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #b8cbd0;padding-bottom:.7rem}
+header b{letter-spacing:-.03em;font-size:1.2rem}
+h1{font-size:clamp(1.65rem,4vw,2.45rem);letter-spacing:-.04em;line-height:1.15;margin:.4rem 0}
+h2{font-size:1.18rem;margin:.2rem 0}
+p{margin:.45rem 0 .9rem;max-width:80ch}
+.kicker,small{color:#00695a;font-weight:700}
+.kicker{margin:1.4rem 0 .4rem;letter-spacing:.08em;font-size:.8rem;text-transform:uppercase}
+button,a{font:inherit;font-weight:650;color:#154669;background:white;border:1px solid #98adb4;border-radius:.65rem;padding:.6rem .9rem;cursor:pointer;min-height:44px}
+a{display:inline-block;text-decoration:underline;text-underline-offset:.2rem}
+button:hover,a:hover{background:#eaf3fa}
+:focus-visible{outline:3px solid #2455cb;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#controls,#result{padding:1rem 1.2rem;background:#10354c;color:white;border-radius:1rem}
+#controls label{font-weight:600}
+output{float:right;color:#a7f2cc;font-variant-numeric:tabular-nums}
+input{width:100%;height:30px;margin:.3rem 0 0;accent-color:#60dfbd;cursor:pointer}
+input:focus-visible{outline-color:white}
+article{padding:1rem;background:white;border:1px solid #cbd8dc;border-radius:1rem;break-inside:avoid}
+article p{font-size:.96rem;margin:.4rem 0}
+article .row{flex-wrap:nowrap}
+.reading{font-weight:700;font-variant-numeric:tabular-nums}
+.choices{display:flex;gap:.5rem;margin-top:.8rem}
+.choices button{flex:1;padding:.45rem}
+[aria-pressed=true],#check{color:white;background:#105e58;border-color:#105e58}
+#check{padding-inline:1.3rem}
+#check:disabled{background:#496270;cursor:default}
+.note{padding:.5rem .7rem;border-radius:.4rem;background:#dff7ec;color:#164e40}
+.miss{background:#fff0ce;color:#713c00}
+#actions,footer{margin-top:1rem}
+#result{margin-top:1rem}
+#result strong{font-size:1.35rem;color:#a7f2cc}
+#hint{font-size:.93rem}
+footer{justify-content:flex-start}
+@media(max-width:680px){.grid{grid-template-columns:1fr}#controls{gap:.4rem}#actions{justify-content:flex-start}}
+@media print{body{background:white;padding:0;font-size:10pt}button:not([aria-pressed=true]),input,footer,#actions{display:none}#controls,#result,#result strong,output,[aria-pressed=true]{color:black;background:white}.grid{grid-template-columns:1fr 1fr}article{padding:.5rem}}
+</style>
+<header><b>VnRobo · Walk to Grasp</b><button id="lang" lang="en">English</button></header>
+<main>
+<noscript>Bật JavaScript để chấm bài. Enable JavaScript to score trials.</noscript>
+<p class="kicker" id="tag"></p>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div class="grid" id="controls">
+<label><span id="distance"></span><output for="mm" id="pos"></output><input id="mm" type="range" min="1" max="15" value="10"></label>
+<label><span id="angle"></span><output for="deg" id="yaw"></output><input id="deg" type="range" min="1" max="15" value="5"></label>
+</div>
+<p id="hint"></p>
+<div class="grid" id="cards"></div>
+<div class="row" id="actions"><button id="check" disabled></button><span id="progress" role="status"></span><button id="reset"></button></div>
+<section id="result" hidden tabindex="-1"><strong id="total"></strong><p id="prefix"></p><p id="lesson"></p><button id="print"></button></section>
+</main>
+<footer><span id="online"></span><a id="read"></a><a id="lab"></a></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let en = false;
+const t = (vi, english) => en ? english : vi;
+// Synthetic status after a single attempt. Null means no measurement.
+const trials = [
+  {stage:4, released:true, mm:3, deg:2},
+  {stage:4, released:false, mm:3, deg:2},
+  {stage:4, released:true, mm:3, deg:12},
+  {stage:4, released:true, mm:3, deg:2, assisted:true},
+  {stage:2, released:false, mm:null, deg:null},
+  {stage:4, released:true, mm:null, deg:2},
+];
+const choices = trials.map(() => null);
+let graded = false;
+function score(row) {
+  if (row.assisted) return 'assisted';
+  if (row.stage < 4) return 'carry';
+  if (!row.released) return 'release';
+  if (row.mm === null || row.deg === null) return 'missing';
+  if (row.mm > el('mm').valueAsNumber || row.deg > el('deg').valueAsNumber) return 'outside';
+  return 'pass';
+}
+function observation(row) {
+  if (row.assisted) return t('Người vận hành giúp đặt hộp. Hộp đứng yên sau khi tay rút.', 'An operator helped place the box. It stayed still after withdrawal.');
+  if (row.stage < 4) return t('Đã gắp được hộp nhưng làm rơi khi mang.', 'The robot grasped the box but dropped it in transit.');
+  if (!row.released) return t('Đã đặt hộp. Tay vẫn chạm hộp và hộp còn dịch chuyển.', 'The box was placed. The hand still touches it and the box is moving.');
+  return t('Robot tự đặt hộp. Hộp đứng yên sau khi tay rút.', 'The robot placed the box unaided. It stayed still after withdrawal.');
+}
+function explanation(key) {
+  return {
+    pass:t('Đạt. Cả hai sai số đều trong giới hạn.', 'Pass. Both errors are within their limits.'),
+    outside:t('Trượt. Có sai số vượt giới hạn.', 'Fail. At least one error exceeds its limit.'),
+    assisted:t('Trượt. Có người can thiệp.', 'Fail. An operator intervened.'),
+    missing:t('Trượt. Thiếu số đo vị trí, không thể coi là 0.', 'Fail. Missing position data cannot count as zero.'),
+    release:t('Trượt. Chưa xác nhận hộp ổn định sau khi rút tay.', 'Fail. Stability after withdrawal is unverified.'),
+    carry:t('Trượt. Hộp rơi trước khi đặt.', 'Fail. The box fell before placement.'),
+  }[key];
+}
+function add(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function update() {
+  const answered = choices.filter(v => v !== null).length;
+  el('progress').textContent = t('Đã chọn ', 'Answered ') + answered + '/6';
+  el('check').disabled = answered !== 6 || graded;
+  el('result').hidden = !graded;
+  const scores = trials.map(score);
+  const passed = scores.filter(s => s === 'pass').length;
+  const correct = scores.filter((s,i) => choices[i] === (s === 'pass')).length;
+  trials.forEach((row,i) => {
+    const card = el('cards').children[i];
+    card.querySelectorAll('button').forEach((button,j) => button.setAttribute('aria-pressed', choices[i] === (j === 0)));
+    const note = card.lastElementChild;
+    note.hidden = !graded;
+    const match = choices[i] === (scores[i] === 'pass');
+    note.className = match ? 'note' : 'note miss';
+    note.textContent = graded ? (match ? t('Chấm đúng. ', 'Correct. ') : t('Cần sửa. ', 'Review. ')) + explanation(scores[i]) : '';
+  });
+  if (!graded) return;
+  el('total').textContent = t('Bạn chấm đúng ', 'Your score ') + correct + '/6 · ' + t('Robot đạt ', 'Robot passed ') + passed + '/6';
+  const stages = t(['Tiếp cận','Gắp','Mang','Đặt'], ['Approach','Grasp','Carry','Place']);
+  el('prefix').textContent = t('Số lượt tự hoàn thành từng bước tính từ đầu', 'Unaided attempts completing each stage in sequence') + ' · ' +
+    stages.map((s,i) => s + '\u00a0' + trials.filter(r => !r.assisted && r.stage > i).length).join(' → ');
+  el('lesson').textContent = t('Giữ giới hạn vị trí ở 10 mm. So sánh 11° với 12°. Chỉ lượt 3 đổi kết quả vì sai số góc đúng 12°. Cả sáu lượt vẫn được tính.', 'Keep the position limit at 10 mm. Compare 11° with 12°. Only trial 3 changes because its angular error is exactly 12°. All six attempts still count.');
+  el('print').textContent = t('In kết quả', 'Print results');
+}
+function render() {
+  document.documentElement.lang = en ? 'en' : 'vi';
+  el('lang').lang = en ? 'vi' : 'en';
+  el('lang').textContent = en ? 'Tiếng Việt' : 'English';
+  el('tag').textContent = t('Bài thực hành · Dữ liệu giả lập', 'Practice · Synthetic data');
+  el('title').textContent = t('Có bao nhiêu lượt đặt hộp đạt yêu cầu?', 'How many placements pass?');
+  el('intro').textContent = t('Chấm từng lượt. Robot phải tự mang và đặt hộp. Khi tay đã rút, hộp phải đứng yên và có đủ hai số đo sai số của hộp. Mỗi sai số phải nhỏ hơn hoặc bằng giới hạn tương ứng.', 'Grade each attempt. The robot must carry and place the box unaided. After the hand withdraws, the box must stay still. Both box errors must be measured and each must be at or below its limit.');
+  el('distance').textContent = t('Sai số vị trí tối đa', 'Position limit');
+  el('angle').textContent = t('Sai số góc tối đa', 'Angle limit');
+  el('hint').textContent = t('Dấu — nghĩa là thiếu số đo. Khi bạn đổi giới hạn sau khi chấm, kết quả tự cập nhật.', 'A dash means a missing measurement. After grading, change a limit to update your score.');
+  el('pos').textContent = el('mm').value + ' mm';
+  el('yaw').textContent = el('deg').value + '°';
+  el('cards').replaceChildren();
+  trials.forEach((row,i) => {
+    const card = add(el('cards'), 'article', '');
+    const head = add(card,'div','','row');
+    const title = t('Lượt ', 'Trial ') + (i+1);
+    add(head,'h2',title);
+    add(head,'span',(row.mm ?? '—') + ' mm · ' + (row.deg ?? '—') + '°','reading');
+    add(card,'p',observation(row));
+    const group = add(card,'div','','choices');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',title);
+    [t('Đạt','Pass'),t('Trượt','Fail')].forEach((label,j) => {
+      add(group,'button',label).onclick = () => {
+        choices[i] = j === 0;
+        graded = false;
+        update();
+      };
+    });
+    add(card,'p','');
+  });
+  el('reset').textContent = t('Làm lại','Reset');
+  el('check').textContent = t('Chấm bài','Check answers');
+  const prefix = en ? '/en' : '';
+  el('online').textContent = t('Cần kết nối mạng', 'Online');
+  el('read').textContent = t('Đọc phần 1', 'Read part 1');
+  el('read').href = 'https://vnrobo.com' + prefix + '/blog/wbm-walk-to-grasp-1-baseline-why-wholebody';
+  el('lab').textContent = t('Thử dung sai với G1', 'Try G1 tolerances');
+  el('lab').href = 'https://app.vnrobo.com' + prefix + '/lab-preview#height-task';
+  update();
+}
+el('lang').onclick = () => { en = !en; render(); };
+el('reset').onclick = () => {
+  choices.fill(null);
+  graded = false;
+  el('mm').value = 10;
+  el('deg').value = 5;
+  render();
+  el('mm').focus();
+};
+el('check').onclick = () => {
+  graded = true;
+  update();
+  el('result').focus();
+};
+el('print').onclick = () => window.print();
+for (const id of ['mm','deg']) el(id).oninput = render;
+render();
+</script>
+</html>
