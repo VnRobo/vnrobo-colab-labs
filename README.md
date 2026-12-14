@@ -69,6 +69,8 @@ Use G1 Preview or printed cards when devices are scarce. Download the PDFs befor
 
 [Thử ngưỡng ±16 mm trên hai mốc G1](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb#scrollTo=g1-limit) · [Does an average error below 16 mm mean both checkpoints pass?](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb#scrollTo=g1-limit)
 
+[Vì sao thêm 1 ms lại mất kết quả ở giây thứ 10?](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb#scrollTo=g1-ten) · [Why can one more millisecond leave the ten-second reading blank?](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb#scrollTo=g1-ten)
+
 [Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
 
 [Tải bài thực hành ngoại tuyến · Download the offline lab](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v1/g1-sampling.html)
