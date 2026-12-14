@@ -10,7 +10,7 @@ REPO = "VnRobo/vnrobo-colab-labs"
 
 class ReleaseNotesTest(unittest.TestCase):
     def test_download_identity(self):
-        for lab in ("fleet-battery", "g1-sampling", "fleet-triage", "walk-score"):
+        for lab in ("g1-class", "fleet-battery", "g1-sampling", "fleet-triage", "walk-score"):
             with self.subTest(lab=lab):
                 tag = lab + "-v1"
                 page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
@@ -21,7 +21,7 @@ class ReleaseNotesTest(unittest.TestCase):
                                  [f"https://github.com/{REPO}/releases/download/{tag}/{filename}"])
 
     def test_localized_destinations(self):
-        for lab in ("fleet-battery", "g1-sampling", "walk-score", "fleet-triage"):
+        for lab in ("g1-class", "fleet-battery", "g1-sampling", "walk-score", "fleet-triage"):
             page = (ROOT / "releases" / (lab + "-v1.md")).read_text(encoding="utf-8")
             vi, en = page.split("### Tiếng Việt")[1].split("### English")
             for language, prefix, section in (("vi", "", vi), ("en", "/en", en)):
@@ -35,7 +35,10 @@ class ReleaseNotesTest(unittest.TestCase):
                                                  contact + "#name"])
                         continue
                     self.assertEqual(links[-1], contact + "?interest=classes-projects#name")
-                    if lab == "g1-sampling":
+                    if lab == "g1-class":
+                        self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview"])
+                    elif lab == "g1-sampling":
+                        self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/g1-class-v1")
                         self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview#lab-preview-worksheet"])
                     else:
                         self.assertEqual(len(links), 3)
