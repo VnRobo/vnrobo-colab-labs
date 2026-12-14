@@ -1,0 +1,47 @@
+"""Offline checks for the published lab links. Never download a counted asset."""
+import hashlib
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+REPO = "VnRobo/vnrobo-colab-labs"
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    def test_download_identity(self):
+        for lab in ("g1-sampling", "fleet-triage", "walk-score"):
+            with self.subTest(lab=lab):
+                tag = lab + "-v1"
+                page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
+                filename = lab + ".html"
+                digest = hashlib.sha256((ROOT / filename).read_bytes()).hexdigest()
+                self.assertIn(f"SHA-256 `{digest}`", page)
+                self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
+                                 [f"https://github.com/{REPO}/releases/download/{tag}/{filename}"])
+
+    def test_localized_destinations(self):
+        for lab in ("g1-sampling", "walk-score", "fleet-triage"):
+            page = (ROOT / "releases" / (lab + "-v1.md")).read_text(encoding="utf-8")
+            vi, en = page.split("### Tiếng Việt")[1].split("### English")
+            for language, prefix, section in (("vi", "", vi), ("en", "/en", en)):
+                with self.subTest(lab=lab, language=language):
+                    links = re.findall(r"\]\(([^)]+)\)", section)
+                    contact = f"https://vnrobo.com{prefix}/contact"
+                    if lab == "fleet-triage":
+                        self.assertEqual(links, ["https://app.vnrobo.com" + (prefix or "/") + "#fleet-sample",
+                                                 contact + "#name"])
+                        continue
+                    self.assertEqual(links[-1], contact + "?interest=classes-projects#name")
+                    if lab == "g1-sampling":
+                        self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview#lab-preview-worksheet"])
+                    else:
+                        self.assertEqual(len(links), 3)
+                        for role, url in zip(("student", "teacher"), links):
+                            path = f"classroom/walk-{role}-{language}.pdf"
+                            self.assertRegex(url, rf"^https://raw\.githubusercontent\.com/{REPO}/[0-9a-f]{{40}}/{re.escape(path)}$")
+                            self.assertTrue((ROOT / path).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
