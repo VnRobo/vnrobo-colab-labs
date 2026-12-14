@@ -84,3 +84,9 @@ class SamplingExercise(unittest.TestCase):
             exec("".join(code), {})
         self.assertIn("chạy ô 2", output.getvalue())
         self.assertIn("Run the sampling cell", output.getvalue())
+
+    def test_sampling_form_opens_without_side_by_side_code(self):
+        cell = next(c for c in NOTEBOOK["cells"] if c["id"] == "sample")
+        self.assertEqual(cell["metadata"]["cellView"], "form")
+        fields = [line.split()[0] for line in cell["source"] if "# @param" in line]
+        self.assertEqual(fields, ["interval_ms", "start_ms", "prediction_mm"])
