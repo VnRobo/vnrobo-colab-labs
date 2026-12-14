@@ -21,6 +21,42 @@ In phiếu 01 cho từng người. Thảo luận theo cặp trước khi mở t�
 
 Print sheet 01 for each student. Compare answers in pairs before opening the HTML or sharing the key. [Discuss a class](https://vnrobo.com/en/contact?interest=classes-projects#name).
 
+<details>
+<summary>Chấm xong mới mở · Vì sao cùng 3 mm và 2° mà kết quả khác nhau?</summary>
+
+Ở mức 10 mm và 5°, **bạn có thể chấm đúng 6/6 dù robot chỉ đạt 1/6**. Thử che hai cột sai số rồi giải thích từng quyết định.
+
+| Lượt | Điều cần kiểm tra | Đọc tiếp |
+| --- | --- | --- |
+| 1, 2 | Lượt 1 đạt. Ở lượt 2, tay vẫn chạm hộp và hộp còn dịch chuyển. Hai số đo giống lượt 1 chưa đủ để kết luận. | [14 · Đo sau khi rút tay](https://vnrobo.com/blog/wbm-walk-to-grasp-14-rl-precision-release) |
+| 3 | Giữ 10 mm, đổi 11° lên 12°. Sai số 12° vừa chạm giới hạn nên lượt 3 đạt. Tổng tăng lên 2/6 dù robot vẫn làm y như cũ. | [9 · Đo tư thế hộp](https://vnrobo.com/blog/wbm-walk-to-grasp-9-precision-placement) |
+| 4, 5 | Người vận hành giúp ở lượt 4. Robot làm rơi hộp khi mang ở lượt 5. Cả hai vẫn tính vào sáu lượt thử tự động. | [5 · Chấm cả lượt](https://vnrobo.com/blog/wbm-walk-to-grasp-5-benchmark-full-pipeline) |
+| 6 | Thiếu số đo vị trí. Ghi là thiếu, đừng điền 0 mm. Lượt này không đủ bằng chứng để tính đạt. | [30 · Kiểm tra bằng chứng](https://vnrobo.com/blog/wbm-walk-to-grasp-30-field-release-evidence) |
+
+**Thử thêm** · Nếu bỏ lượt 4 và 5, tỷ lệ ban đầu thành 1/4. Con số đó bỏ qua hai cách robot có thể thất bại. Khi so hai phiên bản, hãy giữ cùng tiêu chí và tính cả sáu lượt.
+
+[Đọc đủ 30 phần Walk to Grasp](https://vnrobo.com/series/wholebody-walk-to-grasp)
+
+</details>
+
+<details>
+<summary>Open after scoring · How can identical readings of 3 mm and 2° lead to different outcomes?</summary>
+
+At 10 mm and 5°, **you can score 6/6 while the robot passes only 1/6**. Cover the two error columns and explain each decision.
+
+| Trial | What to check | Read next |
+| --- | --- | --- |
+| 1, 2 | Trial 1 passes. In trial 2 the hand still touches the moving box. Matching trial 1’s readings is insufficient. | [14 · Measure after withdrawal](https://vnrobo.com/en/blog/wbm-walk-to-grasp-14-rl-precision-release) |
+| 3 | Keep 10 mm and move from 11° to 12°. The 12° error now sits exactly on the limit. The total rises to 2/6 with no change in robot behavior. | [9 · Measure box pose](https://vnrobo.com/en/blog/wbm-walk-to-grasp-9-precision-placement) |
+| 4, 5 | An operator helped in trial 4. The robot dropped the box in transit in trial 5. Both count toward the six attempts at autonomous placement. | [5 · Score the entire run](https://vnrobo.com/en/blog/wbm-walk-to-grasp-5-benchmark-full-pipeline) |
+| 6 | The position error is missing. Leave it missing instead of entering 0 mm. There is too little evidence to award a pass. | [30 · Review the evidence](https://vnrobo.com/en/blog/wbm-walk-to-grasp-30-field-release-evidence) |
+
+**Try this** · Dropping trials 4 and 5 changes the original rate to 1/4. That hides two ways the robot can fail. When comparing versions, keep the criteria fixed and count all six attempts.
+
+[Read all 30 parts of Walk to Grasp](https://vnrobo.com/en/series/wholebody-walk-to-grasp)
+
+</details>
+
 ## Lớp G1 trong 20 phút · 20-minute G1 class
 
 [Chia nhóm và tính số bản in · Plan groups and print counts](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
