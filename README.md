@@ -64,6 +64,11 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
+[Thử mất phản hồi sau khi gửi heartbeat](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt) · [Simulate a lost heartbeat reply](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt)
+
+[Hướng dẫn gửi một lần bằng Python](https://github.com/VnRobo/vnrobo-agent/blob/main/BAT-DAU.md) · [Send once from your computer](https://github.com/VnRobo/vnrobo-agent/blob/main/README.md)
+
+
 [Thiết lập robot thử](https://app.vnrobo.com/onboarding/robot) · [Yêu cầu báo giá Fleet](https://vnrobo.com/contact?interest=fleet-quote#name)
 
 [Thử ba heartbeat trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-samples). Đổi một tín hiệu bị mất thành trạng thái offline và xem vì sao tỷ lệ mẫu online giảm từ 100% xuống 67%. Chạy riêng ô này, không cần token.

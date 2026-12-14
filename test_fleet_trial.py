@@ -12,7 +12,8 @@ class FleetTrialTests(unittest.TestCase):
         ids = [cell["id"] for cell in notebook["cells"]]
         self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 5)
+        self.assertEqual(len(cells), 6)
+        self.receipt = "".join(next(c["source"] for c in cells if c["id"] == "fleet-receipt-lab"))
         self.samples = "".join(cells[4]["source"])
         self.episodes = "".join(cells[3]["source"])
         self.queue = "".join(cells[2]["source"])
@@ -20,6 +21,31 @@ class FleetTrialTests(unittest.TestCase):
             self.assertEqual(cell["outputs"], [])
         self.practice = "".join(cells[1]["source"])
         self.code = "".join(cells[0]["source"])
+
+    def test_timeout_does_not_tell_the_sender_if_the_write_landed(self):
+        scope = {}
+        with patch("builtins.print"), patch("socket.socket") as network:
+            exec(self.receipt, scope)
+            trace = scope["trace_ping"]
+            for scenario, first, stored in [
+                ("lost_reply", "timeout", ["09:00"]), ("lost_request", "timeout", []),
+                ("confirmed", "confirmed", ["09:00"]),
+            ]:
+                self.assertEqual(trace(scenario, "check"), (first, stored))
+                self.assertEqual(trace(scenario, "retry"), (first, stored + ["09:01"]))
+            for args in [("other", "check"), ("confirmed", "other")]:
+                with self.assertRaises(ValueError):
+                    trace(*args)
+            network.assert_not_called()
+
+    def test_connect_from_own_terminal(self):
+        cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
+        text = {c["id"]: "".join(c["source"]) for c in cells}
+        self.assertEqual(text["fleet-chart"].count("/releases/tag/fleet-battery-v2)"), 2)
+        for page in ["README.md", "BAT-DAU.md"]:
+            self.assertIn("https://github.com/VnRobo/vnrobo-agent/blob/main/" + page, text["fleet-connect"])
+        self.assertIn("Không nhập token vào Colab", text["fleet-connect"])
+        self.assertIn("Never enter a token in Colab", text["fleet-connect"])
 
     def test_sample_lab_runs_alone_and_counts_received_reports(self):
         for middle, expected in [("missing", (2, 2, 100)), ("offline", (3, 2, 67)),
