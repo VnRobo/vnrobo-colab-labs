@@ -20,6 +20,12 @@ class ReleaseNotesTest(unittest.TestCase):
                 self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
                                  [f"https://github.com/{REPO}/releases/download/{tag}/{filename}"])
 
+    def test_fleet_setup_and_quote(self):
+        fleet = (ROOT / "README.md").read_text(encoding="utf-8").split("## Fleet Monitor · CPU")[1]
+        for prefix in ("", "/en"):
+            self.assertIn(f"](https://app.vnrobo.com{prefix}/onboarding/robot)", fleet)
+            self.assertIn(f"](https://vnrobo.com{prefix}/contact?interest=fleet-quote#name)", fleet)
+
     def test_localized_destinations(self):
         for lab in ("g1-class", "fleet-battery", "g1-sampling", "walk-score", "fleet-triage"):
             page = (ROOT / "releases" / (lab + "-v1.md")).read_text(encoding="utf-8")
@@ -32,7 +38,8 @@ class ReleaseNotesTest(unittest.TestCase):
                         if lab == "fleet-triage":
                             self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v1")
                         self.assertEqual(links, ["https://app.vnrobo.com" + (prefix or "/") + "#fleet-sample",
-                                                 contact + "#name"])
+                                                 f"https://app.vnrobo.com{prefix}/onboarding/robot",
+                                                 contact + "?interest=fleet-quote#name"])
                         continue
                     self.assertEqual(links[-1], contact + "?interest=classes-projects#name")
                     if lab == "g1-class":

@@ -64,7 +64,11 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
+[Thiết lập robot thử](https://app.vnrobo.com/onboarding/robot) · [Yêu cầu báo giá Fleet](https://vnrobo.com/contact?interest=fleet-quote#name)
+
 [Thử ba heartbeat trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-samples). Đổi một tín hiệu bị mất thành trạng thái offline và xem vì sao tỷ lệ mẫu online giảm từ 100% xuống 67%. Chạy riêng ô này, không cần token.
+
+[Set up a test robot](https://app.vnrobo.com/en/onboarding/robot) · [Request a Fleet quote](https://vnrobo.com/en/contact?interest=fleet-quote#name)
 
 [Try three heartbeats in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-samples). Replace a missing message with an offline report to see why the online sample share drops from 100% to 67%. Run this cell on its own without a token.
 
