@@ -12,13 +12,39 @@ class FleetTrialTests(unittest.TestCase):
         ids = [cell["id"] for cell in notebook["cells"]]
         self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 4)
+        self.assertEqual(len(cells), 5)
+        self.samples = "".join(cells[4]["source"])
         self.episodes = "".join(cells[3]["source"])
         self.queue = "".join(cells[2]["source"])
         for cell in cells:
             self.assertEqual(cell["outputs"], [])
         self.practice = "".join(cells[1]["source"])
         self.code = "".join(cells[0]["source"])
+
+    def test_sample_lab_runs_alone_and_counts_received_reports(self):
+        for middle, expected in [("missing", (2, 2, 100)), ("offline", (3, 2, 67)),
+                                 ("error", (3, 2, 67)), ("online", (3, 3, 100))]:
+            for battery, mean in [("missing", 60), ("0", 30), ("45", 53)]:
+                with self.subTest(middle=middle, battery=battery):
+                    cell = self.samples.replace('middle = "missing"', f'middle = "{middle}"')
+                    cell = cell.replace('last_battery = "missing"', f'last_battery = "{battery}"')
+                    scope = {}
+                    with patch("builtins.print") as output, patch("requests.get") as network:
+                        exec(cell, scope)
+                        network.assert_not_called()
+                    total, online, share = expected
+                    output.assert_any_call(f"Mẫu online / Online samples: {online}/{total} ({share}%)")
+                    output.assert_any_call(f"Pin trung bình / Mean battery: {mean}%")
+                    self.assertEqual(scope["sample_stats"](scope["slots"]), (*expected, mean))
+
+    def test_no_samples_and_no_levels(self):
+        scope = {}
+        with patch("builtins.print"):
+            exec(self.samples, scope)
+        stats = scope["sample_stats"]
+        self.assertEqual(stats([None] * 3), (0, 0, None, None))
+        self.assertEqual(stats([None, ("offline", None)]), (1, 0, 0, None))
+        self.assertEqual(stats([("online", 0)]), (1, 1, 100, 0))
 
     def test_corrupt_downloads_stop_before_execution(self):
         for index in (0, 1):
