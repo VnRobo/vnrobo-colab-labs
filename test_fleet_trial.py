@@ -48,10 +48,49 @@ class FleetTrialTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load(*args)
 
+    def test_fastest_interval_respects_inclusive_limits(self):
+        scope = {}
+        with patch("builtins.print"):
+            exec(self.shift, scope)
+        compare = scope["compare_intervals"]
+        for robots in (1, 30, 75, 121):
+            for hours in (1, 8, 24):
+                for cap in (0, 17999, 18000, 35999, 36000, 40000, 71999, 72000):
+                    rows, best = compare(robots, hours, cap)
+                    self.assertEqual([row[0] for row in rows], [30, 60, 120])
+                    for period, total, peak, margin in rows:
+                        self.assertEqual(total, robots * len(range(0, hours * 3600, period)))
+                        self.assertEqual(margin, cap - total)
+                        self.assertEqual(peak, len(range(0, robots, period)))
+                    eligible = [row for row in rows if row[1] <= cap]
+                    self.assertEqual(best, min(eligible, default=None))
+        for bad in (-1, True, 1.5, "40000"):
+            with self.assertRaises(ValueError):
+                compare(75, 8, bad)
+
+    def test_quote_uses_fastest_or_is_withheld(self):
+        for limit, period, total in [(72000, 30, "72,000"), (36000, 60, "36,000"),
+                                     (35999, 120, "18,000"), (17999, None, None)]:
+            with patch("builtins.print") as output, patch("socket.socket") as network:
+                exec(self.shift.replace("send_limit = 40000", f"send_limit = {limit}"), {})
+                network.assert_not_called()
+            lines = [call.args[0] for call in output.call_args_list if call.args]
+            if period is None:
+                self.assertIn("None fit", lines[-1])
+                self.assertFalse(any("Xin báo giá" in line or "Please quote" in line for line in lines))
+            else:
+                self.assertIn(f"{period} giây", lines[-2])
+                self.assertIn(f"{period} seconds", lines[-1])
+                for line in lines[-2:]:
+                    self.assertIn(total, line)
+
     def test_shift_handoff(self):
         cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
         text = {c["id"]: "".join(c["source"]) for c in cells}
         for prefix in ("", "/en"):
+            url = f"(https://app.vnrobo.com{prefix}{'' if prefix else '/'}#pricing)"
+            self.assertIn(url, text["fleet-shift-result"])
+            self.assertIn(url, Path(__file__).with_name("README.md").read_text())
             self.assertIn(f"(https://vnrobo.com{prefix}/contact?interest=fleet-quote#name)", text["fleet-shift-result"])
             self.assertIn(f"(https://app.vnrobo.com{prefix}/onboarding/robot)", text["fleet-connect"])
         self.assertIn("fleet-shift", text)
