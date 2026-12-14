@@ -1,5 +1,55 @@
 [**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/walk-score-v1/walk-score.html) · `walk-score.html`
 
+**Thử ngay · 30 giây · Không cần tải tệp**
+
+Robot tự đặt hai hộp rồi rút tay. Cả hai hộp đều đứng yên. Sai số cho phép tối đa là **10 mm và 5°**. Lượt A lệch 10 mm và 5°. Lượt B lệch 8 mm và 6°. Chạm vào lựa chọn của bạn.
+
+<details>
+<summary>Chỉ A đạt</summary>
+
+**Đúng.** A vừa chạm cả hai giới hạn nên vẫn đạt. B đặt gần đích hơn nhưng xoay lệch quá 1°. Nếu tăng giới hạn góc lên 6°, cả hai đều đạt.
+
+</details>
+
+<details>
+<summary>Chỉ B đạt</summary>
+
+B gần đích hơn nhưng 6° vượt quá 5°. A nằm đúng giới hạn ở cả hai phép đo. **Chỉ A đạt.**
+
+</details>
+
+<details>
+<summary>Cả hai đạt</summary>
+
+Cả hai đều đạt về vị trí. Xét thêm góc xoay, B vượt giới hạn 1°. **Chỉ A đạt.**
+
+</details>
+
+**Try it here · 30 seconds · No download**
+
+A robot places two boxes unaided and withdraws its hand. Both boxes stay still. The maximum errors are **10 mm and 5°**. Trial A misses by 10 mm and 5°. Trial B misses by 8 mm and 6°. Tap your answer.
+
+<details>
+<summary>Only A passes</summary>
+
+**Correct.** A lands exactly on both limits. B is closer but turns 1° too far. Raise the angle limit to 6° and both pass.
+
+</details>
+
+<details>
+<summary>Only B passes</summary>
+
+B is closer, but 6° exceeds the 5° limit. A meets both limits exactly. **Only A passes.**
+
+</details>
+
+<details>
+<summary>Both pass</summary>
+
+Both meet the position limit. Check the angle too. B exceeds the limit by 1°. **Only A passes.**
+
+</details>
+
 ### Tiếng Việt
 
 Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Chấm sáu lượt đặt hộp. Giữ giới hạn vị trí ở 10 mm và so sánh hai giới hạn góc 11° và 12°.
