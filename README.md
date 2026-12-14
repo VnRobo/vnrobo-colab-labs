@@ -56,6 +56,10 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
+**Ba cảnh báo, mấy đợt pin yếu?** [Thử trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs) với năm số đo giả lập, sau đó đối chiếu CSV trên máy.
+
+**Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then check the CSV locally.
+
 [Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1)
 
 Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Không cần Python.
