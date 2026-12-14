@@ -12,7 +12,8 @@ class FleetTrialTests(unittest.TestCase):
         ids = [cell["id"] for cell in notebook["cells"]]
         self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 3)
+        self.assertEqual(len(cells), 4)
+        self.episodes = "".join(cells[3]["source"])
         self.queue = "".join(cells[2]["source"])
         for cell in cells:
             self.assertEqual(cell["outputs"], [])
@@ -50,6 +51,25 @@ class FleetTrialTests(unittest.TestCase):
         for values in [(-1, 0), (11, 50), (0, -1), (0, 101), (0.5, 1), (0, True)]:
             with self.subTest(values=values), self.assertRaises(ValueError):
                 sample(*values)
+
+    def test_battery_episodes_and_csv(self):
+        scope = {}
+        with self.assertRaisesRegex(RuntimeError, "Run the alert cell"):
+            exec(self.episodes, scope)
+        with patch("builtins.print") as output, patch("requests.get") as network:
+            exec(self.practice, scope)
+            exec(self.episodes, scope)
+            output.assert_any_call("batteryLevel", 20, 10, 9, 45, 19, sep="\n")
+            network.assert_not_called()
+        self.assertEqual(scope["alert_rows"], 3)
+        self.assertEqual(scope["episodes"], [(2, 3, 9), (5, 5, 19)])
+        count = scope["battery_episodes"]
+        self.assertEqual(count([20, 10, 9, 19, 19]), (4, [(2, 5, 9)]))
+        self.assertEqual(count([19, 20, 0]), (2, [(1, 1, 19), (3, 3, 0)]))
+        self.assertEqual(count([100] * 200), (0, []))
+        for levels in ([], [1] * 201, [False], [9.1], [-1], [101]):
+            with self.subTest(levels=levels), self.assertRaises(ValueError):
+                count(levels)
 
     def test_alert_order_and_recovery(self):
         with self.assertRaisesRegex(RuntimeError, "Run the alert cell"):
