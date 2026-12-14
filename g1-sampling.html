@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>G1 · Thử lấy mẫu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f7;color:#102d42;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(12px,4vw,32px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header strong{letter-spacing:.07em}
+h1{font-size:clamp(1.6rem,5vw,2.25rem);line-height:1.14;margin:20px 0 8px;letter-spacing:-.035em}
+p{margin:6px 0 15px}
+section{background:white;border:1px solid #cddde5;border-radius:18px;padding:clamp(12px,3vw,24px);margin:16px 0}
+button,select{font:inherit;color:inherit;min-height:44px;border:1px solid #9db6c6;background:white;border-radius:10px;padding:7px 10px;cursor:pointer}
+button{font-weight:650}
+:focus-visible{outline:3px solid #c45c00;outline-offset:2px}
+label{flex:1 1 115px;font-size:.92rem;font-weight:600}
+select{display:block;width:100%;margin-top:4px;font-size:1rem}
+#run{margin:14px 0;background:#006a68;color:white;width:100%;border-color:transparent}
+#result{padding:12px;border-radius:12px;background:#e5f6f3}
+#result:empty{display:none}
+svg{width:100%;display:block;background:#102d42;border-radius:12px;margin:12px 0}
+small{display:block;color:#42596d;font-size:.9rem}
+summary{cursor:pointer;color:#005d62;font-weight:bold;padding:12px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #d4e1e8;padding:7px 3px;font-size:.9rem}
+td:first-child,th:first-child{text-align:left}
+footer{justify-content:flex-start;margin-top:14px}
+a{color:#005d62;padding:8px 0}
+@media print{header button,footer,#run,#reset{display:none}}
+</style>
+<main>
+<header><strong>VnRobo · G1</strong><button id="lang" lang="en">English</button></header>
+<h1 data-en="What did the camera miss?">Camera đã bỏ lỡ điều gì?</h1>
+<p data-en="The first and last readings are both 700 mm. Predict the largest deviation the camera will see between 0 and 800 ms.">Số đo đầu và cuối đều là 700 mm. Hãy đoán độ lệch lớn nhất mà camera sẽ thấy trong khoảng 0–800 ms.</p>
+<small data-en="Synthetic data for practice, separate from the G1 recording.">Dữ liệu giả lập để luyện tập, tách biệt với bản ghi G1.</small>
+<noscript>Hãy mở tệp bằng trình duyệt có JavaScript. Open this file in a browser with JavaScript enabled.</noscript>
+<section>
+<div class="row">
+<label><span data-en="Interval (ms)">Bước đo (ms)</span><select id="step"><option>50</option><option>100</option><option selected>200</option><option>400</option></select></label>
+<label><span data-en="Start (ms)">Bắt đầu (ms)</span><select id="start"><option>0</option><option>50</option></select></label>
+<label><span data-en="Prediction (mm)">Dự đoán (mm)</span><select id="guess"><option value="" data-en="Skip">Bỏ qua</option><option>0</option><option>10</option><option>20</option></select></label>
+</div>
+<button id="run" data-en="Take measurements">Lấy mẫu</button>
+<div id="result" role="status"></div>
+<svg viewBox="0 0 340 168" role="img" aria-labelledby="chartTitle">
+<title id="chartTitle" data-en="Height in millimetres over time in milliseconds">Chiều cao theo thời gian</title>
+<g stroke="#426076"><path d="M46 24H314M46 84H314M46 144H314"/></g>
+<g font-size="13" fill="#e0edf6" text-anchor="end">
+<text x="37" y="14">mm</text><text x="37" y="29">720</text><text x="37" y="89">700</text><text x="37" y="149">680</text>
+<text x="51" y="162">0</text><text x="191" y="162">400</text><text x="325" y="162">800 ms</text>
+</g>
+<g id="plot"></g>
+</svg>
+<small id="legend"></small>
+<details id="samples" hidden><summary data-en="Inspect readings">Xem từng số đo</summary>
+<table><thead><tr><th>ms</th><th>mm</th><th>Δ mm</th></tr></thead><tbody id="readings"></tbody></table></details>
+</section>
+<section>
+<div class="row"><strong data-en="Compare trials">So sánh các lần đo</strong><button id="reset" data-en="Reset">Làm lại</button></div>
+<p data-en="Keep the start at 0 ms and try 200, then 100 ms. Keep 100 ms and start at 50 ms. Which trial catches the peak?">Giữ mốc bắt đầu 0 ms, thử bước 200 rồi 100 ms. Giữ bước 100 ms và bắt đầu ở 50 ms. Lần nào bắt được đỉnh?</p>
+<table id="history" hidden><thead><tr><th data-en="Step (ms)">Bước (ms)</th><th data-en="Start (ms)">Đầu (ms)</th><th data-en="Count">Mẫu</th><th data-en="Peak (mm)">Đỉnh (mm)</th></tr></thead><tbody id="trials"></tbody></table>
+<p id="insight" hidden data-en="The same 100 ms interval yields 20 or 10 mm depending on the start. A flat set of readings cannot prove the object stayed still.">Cùng bước 100 ms nhưng đổi lúc bắt đầu thì đỉnh đo được là 20 hoặc 10 mm. Các mẫu bằng nhau chưa đủ để kết luận vật đứng yên.</p>
+<small data-en="Trials stay on this page until you reset or reload. Links below need internet access.">Kết quả chỉ giữ trên trang đến khi bạn làm lại hoặc tải lại. Các liên kết sau cần Internet.</small>
+<footer><a id="preview" data-en="Try the G1 worksheet">Thử phiếu G1</a><a id="contact" data-en="Discuss a class">Trao đổi về lớp học</a></footer>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const trace = Array.from({length:17}, (_, i) => [i * 50, [0,10,20,10,0,-10,-20,-10][i % 8]]);
+const historyRows = new Map();
+const texts = Array.from(document.querySelectorAll('[data-en]'), node => [node,node.textContent]);
+let english = false;
+let current = null;
+const tr = (vi,en) => english ? en : vi;
+const x = t => 46 + t * 268 / 800;
+const y = d => 84 - d * 3;
+function table(id, rows) {
+  const body = el(id);
+  body.replaceChildren();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+}
+function render() {
+  const prefix = english ? '/en' : '';
+  el('preview').href = 'https://app.vnrobo.com'+prefix+'/lab-preview#lab-preview-worksheet';
+  el('contact').href = 'https://vnrobo.com'+prefix+'/contact?interest=classes-projects#name';
+  const rows = current ? current.rows : [trace[0],trace[16]];
+  const plot = el('plot');
+  plot.replaceChildren();
+  function shape(tag,attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [name,value] of Object.entries(attrs)) node.setAttribute(name,value);
+    plot.append(node);
+  }
+  if (current) shape('polyline',{points:trace.map(([t,d])=>x(t)+','+y(d)).join(' '),stroke:'#85e4d8',fill:'none','stroke-width':2});
+  for (const [t,d] of rows) shape('circle',{cx:x(t),cy:y(d),r:5,fill:'#ffcd70',stroke:'#102d42'});
+  el('legend').textContent = current
+    ? tr('Chấm vàng là mẫu camera. Đường xanh nối 17 số đo giả lập cách nhau 50 ms.','Gold dots show camera readings. The line joins 17 synthetic readings 50 ms apart.')
+    : tr('Hai mốc đã biết trước khi thử.','The two known readings before your trial.');
+  el('samples').hidden = !current;
+  el('history').hidden = !historyRows.size;
+  el('insight').hidden = !['200/0','100/0','100/50'].every(k=>historyRows.has(k));
+  table('trials',historyRows.values());
+  table('readings',current ? rows.map(([t,d])=>[t,700+d,d]) : []);
+  let message = '';
+  if (current) {
+    const {guess,peak} = current;
+    if (guess !== '') message = Number(guess) === peak ? tr('Đúng rồi! ','Correct! ')
+      : Number(guess) > peak ? tr('Dự đoán cao quá. ','Too high. ') : tr('Dự đoán thấp quá. ','Too low. ');
+    const first = rows.find(([,d])=>Math.abs(d)===peak)[0];
+    message += peak ? tr('Độ lệch lớn nhất là '+peak+' mm, lần đầu tại '+first+' ms.','Peak deviation is '+peak+' mm, first seen at '+first+' ms.')
+      : tr('Cả '+rows.length+' mẫu đều bằng 700 mm. Hãy thử bước ngắn hơn.','All '+rows.length+' readings are 700 mm. Try a shorter interval.');
+  }
+  el('result').textContent = message;
+}
+el('run').onclick = () => {
+  const step = Number(el('step').value);
+  const start = Number(el('start').value);
+  const rows = trace.filter(([t])=>t>=start && (t-start)%step===0);
+  const peak = Math.max(...rows.map(([,d])=>Math.abs(d)));
+  current = {rows,peak,guess:el('guess').value};
+  historyRows.set(step+'/'+start,[step,start,rows.length,peak]);
+  render();
+};
+function clearResult() {
+  current = null;
+  el('samples').open = false;
+  render();
+}
+document.querySelectorAll('select').forEach(node=>node.onchange=clearResult);
+el('reset').onclick = () => {
+  historyRows.clear();
+  el('step').value='200';
+  el('start').value='0';
+  el('guess').value='';
+  clearResult();
+};
+function language(en) {
+  english = en;
+  document.documentElement.lang = en ? 'en' : 'vi';
+  document.title = tr('G1 · Thử lấy mẫu','G1 · Sampling lab');
+  el('lang').textContent = tr('English','Tiếng Việt');
+  el('lang').lang = tr('en','vi');
+  for (const [node,vi] of texts) node.textContent = tr(vi,node.dataset.en);
+  render();
+}
+el('lang').onclick = () => language(!english);
+language(navigator.language.startsWith('en'));
+</script>
+</html>
