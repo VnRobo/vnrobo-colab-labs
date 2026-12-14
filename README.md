@@ -10,6 +10,17 @@
 
 **EN** · Open the file in a browser with JavaScript and choose English. At 10 mm and 5°, mark each placement Pass or Fail and check your answers. Compare 11° and 12° on the same six attempts. Why does trial 3 change while trial 6 still fails? Print the results for discussion. The data is synthetic. No sign-in is needed. Only the links at the bottom use the network.
 
+### Dạy trong 15 phút · 15-minute classroom activity
+
+| A4 · PDF | Tiếng Việt | English |
+| --- | --- | --- |
+| 01 | [Phiếu học viên](classroom/walk-student-vi.pdf) | [Student sheet](classroom/walk-student-en.pdf) |
+| 02 | [Hướng dẫn và đáp án](classroom/walk-teacher-vi.pdf) | [Instructor guide and key](classroom/walk-teacher-en.pdf) |
+
+In phiếu 01 cho từng người. Thảo luận theo cặp trước khi mở tệp HTML hoặc phát đáp án. [Trao đổi về lớp học](https://vnrobo.com/contact?interest=classes-projects#name).
+
+Print sheet 01 for each student. Compare answers in pairs before opening the HTML or sharing the key. [Discuss a class](https://vnrobo.com/en/contact?interest=classes-projects#name).
+
 ## Start with two readings · Bắt đầu với hai số đo
 
 [Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
