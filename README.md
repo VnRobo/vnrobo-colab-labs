@@ -104,7 +104,9 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 [Ước tính số heartbeat trong một ca](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift) · [Plan heartbeat traffic for a shift](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
 
-So sánh gửi đồng loạt và chia đều theo giây, rồi soạn yêu cầu báo giá. Không cần tài khoản Fleet. / Compare aligned and staggered sends, then draft a quote request. No Fleet account needed.
+**VI** · [Ước tính ngay trên web](https://app.vnrobo.com/#pricing) không cần đăng nhập. Nhập 75 robot và mở phần ước tính theo ca. Trên Colab, thử tìm chu kỳ nhanh nhất cho ca 8 giờ với tối đa 40.000 lượt gửi.
+
+**EN** · [Estimate on the web](https://app.vnrobo.com/en#pricing) without signing in. Enter 75 robots and expand the shift estimate. In Colab, find the fastest reporting interval for an 8-hour shift capped at 40,000 sends.
 
 [Thử mất phản hồi sau khi gửi heartbeat](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt) · [Simulate a lost heartbeat reply](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt)
 
