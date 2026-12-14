@@ -19,7 +19,8 @@ class SamplingExercise(unittest.TestCase):
                     self.assertEqual(cell["outputs"], [])
                     self.assertIsNone(cell["execution_count"])
                     exec("".join(cell["source"]), self.scope)
-        self.output = output.getvalue()
+                    if cell["id"] == "check":
+                        self.output = output.getvalue()
 
     def test_matching_endpoints_hide_both_extremes(self):
         a, b = self.scope["a"], self.scope["b"]
@@ -90,3 +91,27 @@ class SamplingExercise(unittest.TestCase):
         self.assertEqual(cell["metadata"]["cellView"], "form")
         fields = [line.split()[0] for line in cell["source"] if "# @param" in line]
         self.assertEqual(fields, ["interval_ms", "start_ms", "prediction_mm"])
+
+    def test_preview_limits_without_running_synthetic_cells(self):
+        cell = next(c for c in NOTEBOOK["cells"] if c["id"] == "g1-limit-lab")
+        self.assertEqual(cell["metadata"]["cellView"], "form")
+        code = "".join(cell["source"])
+        scope = {}
+        with redirect_stdout(io.StringIO()):
+            exec(code, scope)
+        self.assertEqual(scope["g1_checkpoints"], (
+            ("Ngồi thấp / Squat", 4.46, 350, 352), ("Đứng / Stand", 21.15, 750, 779),
+        ))
+        self.assertEqual((scope["passed_count"], scope["mean_error_mm"]), (1, 15.5))
+        for limit in range(41):
+            for guess in range(3):
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    result = scope["check_heights"](limit, guess)
+                expected = 0 if limit < 2 else 1 if limit < 29 else 2
+                self.assertEqual(result, (expected, 15.5))
+                self.assertEqual("Correct!" in output.getvalue(), guess == expected)
+                self.assertEqual("The mean passes" in output.getvalue(), 16 <= limit < 29)
+        for args in [(False, 0), (-1, 2), (41, 1), (1.5, 1), (16, 3), (10, True)]:
+            with self.assertRaises(ValueError):
+                scope["check_heights"](*args)
