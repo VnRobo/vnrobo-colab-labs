@@ -115,3 +115,55 @@ class SamplingExercise(unittest.TestCase):
         for args in [(False, 0), (-1, 2), (41, 1), (1.5, 1), (16, 3), (10, True)]:
             with self.assertRaises(ValueError):
                 scope["check_heights"](*args)
+
+    def test_ten_second_form_in_fresh_runtime(self):
+        cell = next(c for c in NOTEBOOK["cells"] if c["id"] == "g1-ten-lab")
+        self.assertEqual(cell["metadata"]["cellView"], "form")
+        code = "".join(cell["source"])
+        for delay, prior, guess, expected, height in [
+            (0, "missing", "measured", "measured", "h = 0.720 m"),
+            (50, "standing", "estimated", "estimated", "h ≈ 0.700 m"),
+            (150, "standing", "measured", "estimated", "h ≈ 0.690 m"),
+            (151, "standing", "estimated", "unavailable", None),
+            (1, "other_mode", "unavailable", "unavailable", None),
+            (10, "missing", "measured", "unavailable", None),
+        ]:
+            edited = code.replace("after_ms = 150", f"after_ms = {delay}")
+            edited = edited.replace('previous = "standing"', f'previous = "{prior}"')
+            edited = edited.replace('prediction = "measured"', f'prediction = "{guess}"')
+            output = io.StringIO()
+            with redirect_stdout(output):
+                exec(edited, {})
+            text = output.getvalue()
+            self.assertIn("Result: " + expected, text)
+            self.assertEqual("Correct!" in text, guess == expected)
+            if height is None:
+                self.assertNotIn("10 s →", text)
+            else:
+                self.assertIn(height, text)
+
+    def test_ten_second_interpolation_boundaries(self):
+        reading = self.scope["ten_second_reading"]
+        for delay in range(201):
+            for prior in ("standing", "other_mode", "missing"):
+                kind, height, _ = reading(delay, prior)
+                if delay == 0:
+                    self.assertEqual((kind, height), ("measured", 720))
+                elif delay <= 150 and prior == "standing":
+                    self.assertEqual(kind, "estimated")
+                    self.assertAlmostEqual(height, (680 * delay + 720 * 50) / (delay + 50))
+                else:
+                    self.assertEqual((kind, height), ("unavailable", None))
+        for invalid in (True, -1, 201, 1.5, "0"):
+            with self.assertRaises(ValueError):
+                reading(invalid, "standing")
+        with self.assertRaises(ValueError):
+            reading(0, "unknown")
+
+    def test_ten_second_lab_links(self):
+        cells = {c["id"]: c for c in NOTEBOOK["cells"]}
+        self.assertEqual(cells["g1-ten"]["metadata"]["id"], "g1-ten")
+        self.assertEqual(Path(__file__).with_name("README.md").read_text().count("#scrollTo=g1-ten)"), 2)
+        for prefix in ("", "/en"):
+            self.assertIn(f"](https://app.vnrobo.com{prefix}/lab-preview#lab-preview-next)",
+                          "".join(cells["g1-ten-result"]["source"]))
