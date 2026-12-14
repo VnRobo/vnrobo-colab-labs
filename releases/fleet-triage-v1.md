@@ -1,0 +1,19 @@
+[**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · `fleet-triage.html`
+
+### Tiếng Việt
+
+Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Dự đoán cảnh báo nào đứng đầu. Giữ pin ở 9% rồi đổi tuổi số đo từ 5 lên 6 phút.
+
+[Thử Fleet Monitor trên trình duyệt](https://app.vnrobo.com/#fleet-sample) · [Hỏi về hạn mức và chi phí](https://vnrobo.com/contact#name)
+
+Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hiện bản xem trước, hãy mở tệp bằng trình duyệt.
+
+### English
+
+Open the saved file in a browser with JavaScript enabled and choose **English**. The exercise uses synthetic data. No sign-in or hardware is needed. Predict which alert comes first. Keep the battery at 9% and change the reading age from 5 to 6 minutes.
+
+[Try Fleet Monitor in your browser](https://app.vnrobo.com/en#fleet-sample) · [Ask about capacity and pricing](https://vnrobo.com/en/contact#name)
+
+You can disconnect after saving the file. If your phone shows a preview, open the file in a browser.
+
+SHA-256 `73904b994e43e2a555a10ba8ebbf9ed3437984283942e4071d572b969d9b03ea`
