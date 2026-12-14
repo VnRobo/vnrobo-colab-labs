@@ -34,6 +34,11 @@ section{background:white;border:1px solid #dae4ed;padding:20px;border-radius:18p
 .critical{color:#9b1c38;background:#ffedf1}
 .warning{color:#864307;background:#fff2d7}
 .normal{color:#09615b;background:#e2f6ef}
+#episodeBox{padding:12px 14px;background:#f2f6fa;border-radius:12px;margin:0 0 18px}
+#episodeBox p{font-size:14px;margin:4px 0}
+#episodeBox th{background:#f2f6fa}
+#episodeBox td,#episodeBox th{padding:7px 3px}
+#episodes td:nth-child(2){font-weight:700}
 #graph{height:178px;display:block;width:100%}
 #key{font-size:13px;margin:6px 0 16px}
 table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:14px}
@@ -67,6 +72,13 @@ footer a{display:inline-block;padding:8px 0;margin-right:18px}
 <section id="panel">
 <div class="row"><h2 id="heading"></h2><span id="source" role="status"></span></div>
 <div id="stats"></div>
+<div id="episodeBox">
+<h2 id="summary" role="status"></h2>
+<p id="explanation"></p>
+<div id="episodeList" class="scroll" role="region" aria-labelledby="summary" tabindex="0">
+<table aria-labelledby="summary"><thead><tr><th id="range"></th><th id="low"></th><th id="back"></th></tr></thead><tbody id="episodes"></tbody></table>
+</div>
+</div>
 <svg id="graph" aria-hidden="true"></svg>
 <p id="key"></p>
 <div class="row"><h2 id="list"></h2><label><input id="filter" type="checkbox"><span id="only"></span></label></div>
@@ -129,12 +141,36 @@ function rows() {
   el('empty').hidden=!!body.children.length;
   body.closest('.scroll').scrollTop=0;
 }
+function showEpisodes() {
+  const body=el('episodes');
+  body.replaceChildren();
+  let count=0;
+  for (let i=0;i<values.length;) {
+    if (severity(values[i])==='normal') { i++; continue; }
+    const start=i+1;
+    let minimum=values[i];
+    while (i<values.length && severity(values[i])!=='normal') {
+      minimum=Math.min(minimum,values[i++]);
+    }
+    const row=add(body,'tr','');
+    add(row,'td',start===i?start:start+'–'+i);
+    add(row,'td',minimum+'%');
+    add(row,'td',i<values.length?i+1:t('Chưa thấy','None yet'));
+    count++;
+  }
+  el('summary').textContent=t(count+' đợt pin yếu',count+' low battery episode'+(count===1?'':'s'));
+  el('episodeList').hidden=count===0;
+  el('episodeList').scrollTop=0;
+}
 function render() {
   const text = {
     lang:t('English','Tiếng Việt'),
     title:t('Mức pin nào cần chú ý?','Which battery readings need attention?'),
     intro:t('Xem dữ liệu mẫu hoặc chọn CSV của bạn. Tệp chỉ được đọc trên máy, không cần tài khoản.','Explore the sample or choose your own CSV. The file stays on this device. No account required.'),
     pick:t('Chọn tệp CSV','Choose CSV'),reset:t('Dùng mẫu','Use sample'),
+    explanation:t('Các lần đo liên tiếp dưới 20% tính là một đợt. Cột cuối ghi lần đo đầu tiên trở lại mức 20% trở lên.',
+      'Consecutive readings below 20% form one episode. The last column shows the first reading back at 20% or above.'),
+    range:t('Lần đo','Readings'),low:t('Thấp nhất','Minimum'),back:t('Phục hồi','Recovery'),
     format:t('Định dạng CSV và ví dụ','CSV format and example'),
     rules:t('Một cột batteryLevel, mã UTF-8, 1–200 số nguyên từ 0 đến 100, không ghi dấu %. Tối đa 8192 byte.','One UTF-8 column named batteryLevel with 1–200 whole numbers from 0 to 100. Omit the % sign. Maximum 8192 bytes.'),
     heading:t('Pin theo thứ tự ghi','Battery in recording order'),
@@ -152,7 +188,7 @@ function render() {
   const prefix=en?'/en':'';
   el('compare').href='https://app.vnrobo.com'+(prefix||'/')+'#fleet-sample';
   el('connect').href='https://app.vnrobo.com'+prefix+'/onboarding/robot';
-  el('contact').href='https://vnrobo.com'+prefix+'/contact#name';
+  el('contact').href='https://vnrobo.com'+prefix+'/contact?interest=fleet-quote#name';
   el('alert').textContent=({
     size:t('Tệp vượt quá 8192 byte.','File exceeds 8192 bytes.'),
     read:t('Không đọc được CSV UTF-8.','Cannot read UTF-8 CSV.'),
@@ -161,12 +197,13 @@ function render() {
     row:t('Dòng '+line+' cần một số nguyên từ 0 đến 100.','Line '+line+' needs one whole number from 0 to 100.')
   })[failure] || '';
   el('panel').hidden=!!failure;
-  if (failure) { for (const id of ['rows','graph','stats','source']) el(id).replaceChildren(); return; }
+  if (failure) { for (const id of ['rows','graph','stats','source','summary','episodes']) el(id).replaceChildren(); return; }
   el('stats').replaceChildren();
   for (const key of ['critical','warning','normal']) {
     const tile=add(el('stats'),'div',label(key),key);
     add(tile,'strong',values.filter(v=>severity(v)===key).length);
   }
+  showEpisodes();
   graph();
   rows();
 }
