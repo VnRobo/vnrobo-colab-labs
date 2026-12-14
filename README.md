@@ -2,6 +2,14 @@
 
 [Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
 
+## Walk to Grasp · Chấm sáu lượt đặt hộp
+
+[Download walk-score.html · Tải bài thực hành](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/walk-score-v1/walk-score.html)
+
+**VI** · Mở tệp trong trình duyệt có JavaScript. Với giới hạn 10 mm và 5°, hãy chọn Đạt hoặc Trượt cho từng lượt rồi bấm Chấm bài. Giữ nguyên sáu lượt, thử 11° rồi 12°. Vì sao lượt 3 đổi kết quả nhưng lượt 6 vẫn trượt? Bạn có thể in bài đã chấm. Dữ liệu giả lập, không cần tài khoản. Chỉ các liên kết cuối trang cần mạng.
+
+**EN** · Open the file in a browser with JavaScript and choose English. At 10 mm and 5°, mark each placement Pass or Fail and check your answers. Compare 11° and 12° on the same six attempts. Why does trial 3 change while trial 6 still fails? Print the results for discussion. The data is synthetic. No sign-in is needed. Only the links at the bottom use the network.
+
 ## Start with two readings · Bắt đầu với hai số đo
 
 [Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
