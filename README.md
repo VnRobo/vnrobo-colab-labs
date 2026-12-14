@@ -6,9 +6,9 @@
 
 [Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
 
-How can a sensor miss a 20 mm deviation? Change when it samples a synthetic trace. Compare the result with the two checkpoints in [G1 Preview](https://app.vnrobo.com/en/lab-preview#lab-preview-worksheet). Python 3, CPU only. Colab may require Google sign-in.
+How can a sensor miss a 20 mm deviation? Predict the largest deviation in `prediction_mm`, then change the sampling interval on a synthetic trace. The notebook shows when the first peak was observed. Compare the result with the two checkpoints in [G1 Preview](https://app.vnrobo.com/en/lab-preview#lab-preview-worksheet). Python 3, CPU only. Colab may require Google sign-in.
 
-Vì sao cảm biến có thể bỏ sót sai lệch 20 mm? Thử đổi thời điểm lấy mẫu trên dữ liệu giả lập rồi đối chiếu với hai mốc trong [G1 Preview tiếng Việt](https://app.vnrobo.com/lab-preview#lab-preview-worksheet). Chỉ cần Python 3 và CPU. Colab có thể yêu cầu đăng nhập Google.
+Vì sao cảm biến có thể bỏ sót sai lệch 20 mm? Dự đoán độ lệch lớn nhất ở `prediction_mm`, thử đổi bước lấy mẫu trên dữ liệu giả lập rồi xem thời điểm đầu tiên đạt đỉnh. Đối chiếu với hai mốc trong [G1 Preview tiếng Việt](https://app.vnrobo.com/lab-preview#lab-preview-worksheet). Chỉ cần Python 3 và CPU. Colab có thể yêu cầu đăng nhập Google.
 
 ## Try an ONNX import without a GPU · Thử nhập ONNX không cần GPU
 

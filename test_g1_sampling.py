@@ -49,3 +49,38 @@ class SamplingExercise(unittest.TestCase):
         for interval, start in [(0, 0), (25, 0), ("100", 0), (100, 10), (50, False)]:
             with self.assertRaises(ValueError):
                 self.scope["sample"](interval, start)
+
+    def test_fresh_runtime_and_prediction_feedback(self):
+        cells = {cell["id"]: "".join(cell["source"]) for cell in NOTEBOOK["cells"]}
+        for t in (0, 800):
+            self.assertIn(f"| {t} | 700 | 700 |", cells["start"])
+        for interval in (50, 100, 200, 400):
+            for start in (0, 50):
+                rows = self.scope["sample"](interval, start)
+                peak = max(abs(delta) for _, delta in rows)
+                first = next(t for t, delta in rows if abs(delta) == peak)
+                for guess in (-1, 0, 10, 20):
+                    with self.subTest(interval=interval, start=start, guess=guess):
+                        code = cells["sample"].replace("interval_ms = 200", f"interval_ms = {interval}")
+                        code = code.replace("start_ms = 0", f"start_ms = {start}")
+                        code = code.replace("prediction_mm = -1", f"prediction_mm = {guess}")
+                        output = io.StringIO()
+                        with redirect_stdout(output):
+                            exec(code, {})
+                        text = output.getvalue()
+                        self.assertIn(f"Measured peak: {peak} mm", text)
+                        if peak:
+                            self.assertIn(f"First peak: {first} ms", text)
+                        else:
+                            self.assertIn("All samples read 700 mm", text)
+                        self.assertEqual("Correct!" in text, guess == peak)
+                        self.assertEqual("Too low" in text, 0 <= guess < peak)
+                        self.assertEqual("Too high" in text, guess > peak)
+
+    def test_comparison_after_runtime_reset(self):
+        code = next(cell["source"] for cell in NOTEBOOK["cells"] if cell["id"] == "check")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exec("".join(code), {})
+        self.assertIn("chạy ô 2", output.getvalue())
+        self.assertIn("Run the sampling cell", output.getvalue())
