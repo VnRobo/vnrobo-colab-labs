@@ -1,0 +1,74 @@
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright');
+const path = require('node:path');
+const file = pathToFileURL(process.argv[2] || path.join(__dirname,'fleet-battery.html')).href;
+const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
+  Array.from({length:101},(_,i)=>i<10?'critical':i<20?'warning':'normal');
+
+(async()=>{
+  const browser = await chromium.launch();
+  try {
+    for(const [width,lang] of [[320,'vi'],[390,'en'],[768,'vi'],[1360,'en']]){
+      const context = await browser.newContext({offline:true,viewport:{width,height:900},serviceWorkers:'block'});
+      const traffic=[], errors=[];
+      context.on('request',r=>{ if(r.url()!==file) traffic.push(r.url()); });
+      const p = await context.newPage();
+      p.on('pageerror',e=>errors.push(e.message));
+      p.setDefaultTimeout(5000);
+      await p.goto(file);
+      if(lang==='en') await p.click('#lang');
+      assert.equal(await p.locator('html').getAttribute('lang'),lang);
+      const rows=p.locator('#rows tr');
+      assert.equal(await rows.count(),12);
+      const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await fits();
+      if(process.env.SHOTS) await p.screenshot({path:path.join(process.env.SHOTS,'battery-'+width+'.png'),fullPage:true});
+      const upload=async data=>{
+        const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('#pick')]);
+        await chooser.setFiles({name:'private.csv',mimeType:'text/csv',buffer:Buffer.from(data)});
+      };
+      await upload('\ufeff"batteryLevel"\r\n'+oracle.map((_,i)=>'"'+i+'"').join('\r\n')+'\r\n');
+      await p.waitForFunction(()=>document.querySelectorAll('#rows tr').length===101);
+      assert.deepEqual(await p.locator('#rows span').evaluateAll(ns=>ns.map(n=>n.className)),oracle);
+      assert.deepEqual(await p.locator('#stats strong').allTextContents(),['10','10','81']);
+      assert.equal(await p.locator('circle').count(),101);
+      await p.check('#filter');
+      assert.equal(await rows.count(),20);
+      await p.click('#lang');
+      assert.equal(await rows.count(),20);
+      await p.click('#lang');
+      await fits();
+      await upload('batteryLevel\n45');
+      await p.waitForFunction(()=>document.querySelectorAll('#rows tr').length===1);
+      await p.check('#filter');
+      assert(await p.isVisible('#empty'));
+      for(const bad of ['batteryLevel\n9\nsecret','a,b\n3,4','batteryLevel','batteryLevel\n-1','batteryLevel\n101',
+        'batteryLevel\n4.3','batteryLevel\n2\n\n','batteryLevel\n'+'5\n'.repeat(201),'7'.repeat(8193),[255]]){
+        await upload(bad);
+        await p.locator('#alert').waitFor();
+        if(String(bad).includes('secret')) assert.match(await p.textContent('#alert'),/3/);
+        assert.equal(await rows.count(),0);
+        assert.equal(await p.locator('circle').count(),0);
+        assert(!/private.csv|secret/.test(await p.textContent('body')));
+        await p.click('#reset');
+        assert.equal(await rows.count(),12);
+      }
+      await upload('batteryLevel\n'+'0\n'.repeat(200));
+      await p.waitForFunction(()=>document.querySelectorAll('#rows tr').length===200);
+      await fits();
+      const prefix=lang==='vi'?'':'/en';
+      for (const [id,url] of Object.entries({
+        compare:'https://app.vnrobo.com'+(prefix||'/')+'#fleet-sample',
+        connect:'https://app.vnrobo.com'+prefix+'/onboarding/robot',
+        contact:'https://vnrobo.com'+prefix+'/contact#name'
+      })) assert.equal(await p.locator('#'+id).getAttribute('href'),url);
+      await p.reload();
+      assert.equal(await rows.count(),12);
+      assert.deepEqual(traffic,[]);
+      assert.deepEqual(errors,[]);
+      await context.close();
+      console.log(width,lang,'101 comparisons, invalid files, reset and offline OK');
+    }
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});

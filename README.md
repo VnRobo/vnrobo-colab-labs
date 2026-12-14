@@ -56,6 +56,12 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
+[Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1)
+
+Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Không cần Python.
+
+Explore the sample or filter alerts in your own CSV offline in a browser. No Python required.
+
 [Tải bài xếp cảnh báo ngoại tuyến](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · Mở tệp HTML bằng trình duyệt có JavaScript. Chọn một trong ba robot rồi thử thay đổi mức pin và thời gian. Không cần tài khoản.
 
 [Download the offline Fleet lab](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · Open the HTML file in a browser with JavaScript enabled. Pick one of three robots and change its battery reading and age. No sign-in needed.
