@@ -76,7 +76,7 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 **Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then check the CSV locally.
 
-[Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1)
+[Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2)
 
 Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Không cần Python.
 
