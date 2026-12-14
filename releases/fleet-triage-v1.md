@@ -6,6 +6,19 @@ Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ li�
 
 [Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Thử Fleet Monitor trên trình duyệt](https://app.vnrobo.com/#fleet-sample)
 
+**Ba robot trực ca 8 giờ.** Mỗi robot gửi một heartbeat mỗi 30 giây, bắt đầu ngay đầu ca và dừng trước khi hết ca. Nếu không gửi lại, cả đội gửi bao nhiêu lượt?
+
+<details>
+<summary>Xem cách tính và thử đổi chu kỳ</summary>
+
+Mỗi robot gửi 8 × 3.600 ÷ 30 = 960 lần. Cả đội gửi **2.880 lượt**. Đổi sang 60 giây thì còn **1.440 lượt**. Đây là số lượt gửi theo lịch.
+
+</details>
+
+[Kiểm tra trên bảng giá](https://app.vnrobo.com/#pricing) · Nhập 3 robot, chọn 30 giây và mở phần ước tính theo ca. Đổi sang 60 giây. Gói được gợi ý thay đổi thế nào?
+
+[Thử đặt giới hạn lượt gửi trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
+
 [Thiết lập robot thử](https://app.vnrobo.com/onboarding/robot) · [Yêu cầu báo giá Fleet](https://vnrobo.com/contact?interest=fleet-quote#name)
 
 Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hiện bản xem trước, hãy mở tệp bằng trình duyệt.
@@ -15,6 +28,19 @@ Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hi
 Open the saved file in a browser with JavaScript enabled and choose **English**. The exercise uses synthetic data. No sign-in or hardware is needed. Predict which alert comes first. Keep the battery at 9% and change the reading age from 5 to 6 minutes.
 
 [Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Try Fleet Monitor in your browser](https://app.vnrobo.com/en#fleet-sample)
+
+**Three robots work an 8-hour shift.** Each sends a heartbeat every 30 seconds, starting at the beginning of the shift and stopping just before it ends. Without retries, how many sends does the fleet schedule?
+
+<details>
+<summary>Check the arithmetic and try another interval</summary>
+
+Each robot sends 8 × 3,600 ÷ 30 = 960 heartbeats. The fleet schedules **2,880 sends**. At 60 seconds the total drops to **1,440 sends**.
+
+</details>
+
+[Check the pricing page](https://app.vnrobo.com/en#pricing) · Enter 3 robots, select 30 seconds and expand the shift estimate. Switch to 60 seconds. How does the suggested plan change?
+
+[Set a send budget in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
 
 [Set up a test robot](https://app.vnrobo.com/en/onboarding/robot) · [Request a Fleet quote](https://vnrobo.com/en/contact?interest=fleet-quote#name)
 

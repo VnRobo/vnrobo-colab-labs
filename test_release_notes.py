@@ -27,6 +27,18 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertIn(f"](https://app.vnrobo.com{prefix}/onboarding/robot)", fleet)
             self.assertIn(f"](https://vnrobo.com{prefix}/contact?interest=fleet-quote#name)", fleet)
 
+    def test_fleet_shift_answer(self):
+        page = (ROOT / "releases/fleet-triage-v1.md").read_text(encoding="utf-8")
+        vi, en = page.split("### Tiếng Việt")[1].split("### English")
+        for section, separator in ((vi, "."), (en, ",")):
+            prompt, answer = section.split("<details>")
+            answer, followup = answer.split("</details>")
+            self.assertIn("30", prompt)
+            for seconds in (30, 60):
+                total = 3 * len(range(0, 8 * 3600, seconds))
+                self.assertIn(f"{total:,}".replace(",", separator), answer)
+            self.assertLess(followup.index("#pricing"), followup.index("fleet-quote"))
+
     def test_localized_destinations(self):
         for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "walk-score", "fleet-triage"):
             tag = lab if lab.endswith("-v2") else lab + "-v1"
@@ -41,6 +53,11 @@ class ReleaseNotesTest(unittest.TestCase):
                             self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v2")
                         if lab == "fleet-triage":
                             self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v1")
+                            self.assertEqual(links[1:3], [
+                                "https://app.vnrobo.com" + (prefix or "/") + "#pricing",
+                                f"https://colab.research.google.com/github/{REPO}/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift",
+                            ])
+                            del links[1:3]
                         self.assertEqual(links, ["https://app.vnrobo.com" + (prefix or "/") + "#fleet-sample",
                                                  f"https://app.vnrobo.com{prefix}/onboarding/robot",
                                                  contact + "?interest=fleet-quote#name"])
