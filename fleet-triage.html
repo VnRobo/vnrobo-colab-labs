@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Fleet Monitor · VnRobo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#102e41;font:16px/1.5 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:20px clamp(14px,4vw,36px) 36px}
+header,.row,label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid #cbd8dc;padding-bottom:12px}header strong{font-size:18px}
+button,a{font:inherit;font-weight:650;cursor:pointer;min-height:44px;padding:10px 14px;background:white;color:#104965;border:1px solid #acc2cd;border-radius:10px}
+button:hover,a:hover{border-color:#06725f;background:#edfdf7}
+:focus-visible{outline:3px solid #1b65dc;outline-offset:3px}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.18;letter-spacing:-.03em;margin:12px 0}
+h2{font-size:19px;margin:0 0 14px}p{margin:8px 0 16px;color:#405b69}
+.tag{margin:22px 0 0;color:#096955;font-weight:750;font-size:13px;letter-spacing:.09em;text-transform:uppercase}
+.grid,.choices{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.choices button{padding:14px;text-align:left;border-radius:14px;min-width:0}
+.choices strong,.choices span{display:block}.choices span{font-weight:450;font-size:14px}
+.choices b{font-size:25px;font-variant-numeric:tabular-nums}
+.choices button[aria-pressed=true],.primary{background:#103b50;color:white;border-color:#103b50}
+.primary:hover{background:#0c5b63}
+meter{display:block;width:100%;height:14px;margin:4px 0 8px}
+section{background:white;border-radius:16px;border:1px solid #d3e0e4;padding:20px;margin-top:16px}
+#feedback{padding:12px 14px;border-left:4px solid #078871;background:#e7f6f2;color:#123e3d}
+.grid{grid-template-columns:1fr 1fr;align-items:start;gap:24px}
+input{width:100%;margin:2px 0 6px;height:40px;accent-color:#087863;cursor:pointer}
+output{font-weight:750;color:#096955;white-space:nowrap}
+ol{list-style:none;margin:0;padding:0}li{line-height:1.4;padding:10px 0;border-top:1px solid #dae5e8;font-size:15px}
+li span{padding:3px 7px;border-radius:6px;font-size:13px;font-weight:650}
+.warning{background:#fff2ce;color:#704300}.critical{background:#ffe5e5;color:#962339}.info{background:#e4edf5;color:#284e70}
+footer{margin-top:22px}footer .row,.controls{flex-wrap:wrap;justify-content:flex-start}
+a{text-decoration:none;display:inline-block}small{display:block;margin-top:14px;color:#47606b}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:14px}.choices{gap:6px}.choices button{padding:10px 6px;text-align:center}.choices span{font-size:12px}.choices b{font-size:21px}section{padding:14px}header strong{font-size:16px}}
+</style>
+<main>
+<header><strong>VnRobo · Fleet Monitor</strong><button id="language" type="button">English</button></header>
+<noscript>Mở tệp bằng trình duyệt có JavaScript. Open this file in a browser with JavaScript enabled.</noscript>
+<div class="tag" data-vi="01 · Dự đoán" data-en="01 · Predict"></div>
+<h1 data-vi="Robot nào đứng đầu danh sách cảnh báo?" data-en="Which robot leads the alert list?"></h1>
+<p data-vi="Cả ba robot báo online ở lần gửi cuối. Chọn một robot dựa trên mức pin và thời điểm gửi." data-en="All three robots last reported online. Pick one based on battery level and the age of the reading."></p>
+<div class="choices" id="robots"></div>
+<div role="status"><p id="feedback" hidden></p></div>
+<section id="lab" hidden>
+<h2 data-vi="02 · Thử thay đổi tín hiệu AMR-01" data-en="02 · Change the AMR-01 reading"></h2>
+<div class="grid">
+<div>
+<label for="age"><span data-vi="Cách lần gửi cuối" data-en="Time since last report"></span><output id="time" for="age"></output></label>
+<input id="age" type="range" min="0" max="10" value="6">
+<label for="battery"><span data-vi="Pin lúc gửi" data-en="Reported charge"></span><output id="charge" for="battery"></output></label>
+<input id="battery" type="range" min="0" max="100" value="9">
+<div class="row controls">
+<button id="fresh" class="primary" data-vi="Gửi lại ngay" data-en="Report now"></button>
+<button id="reset" data-vi="Làm lại" data-en="Start over"></button>
+</div>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<h2 data-vi="Thứ tự hiện tại" data-en="Current order"></h2>
+<ol id="queue"></ol>
+</div>
+</div>
+<p id="why"></p>
+<small data-vi="Thử 5 rồi 6 phút với pin 9%. Sau đó đổi thành 45% và gửi lại ngay. Cảnh báo nào biến mất?" data-en="Compare 5 and 6 minutes at 9%. Then change to 45% and report now. Which alerts disappear?"></small>
+</section>
+<footer>
+<h2 data-vi="Thử với robot của bạn" data-en="Try your own robot"></h2>
+<p data-vi="Bài tập dùng dữ liệu giả lập trên máy này. Khi có mạng, tạo robot thử riêng rồi làm theo hướng dẫn Linux. Giữ token trên máy chạy robot." data-en="This exercise uses local sample data. When online, create a test robot and follow the Linux guide. Keep the token on the robot computer."></p>
+<div class="row">
+<a class="primary" id="connect" data-vi="Tạo robot thử ↗" data-en="Create a test robot ↗"></a>
+<a id="guide" data-vi="Hướng dẫn Linux ↗" data-en="Linux guide ↗"></a>
+</div>
+</footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let en = navigator.language.startsWith('en');
+let prediction = 0;
+const text = (vi, english) => en ? english : vi;
+const nameOf = id => 'AMR-0' + id;
+const minutes = n => n + text(' phút', ' min');
+
+const readings = (age = 6, battery = 9) => [[1,age,battery],[2,2,12],[3,0,80]];
+function alerts(age, battery) {
+  const list = [];
+  const priority = {critical:0, warning:1, info:2};
+  for (const [id, time, level] of readings(age,battery)) {
+    const add = (kind, severity) => list.push([nameOf(id),kind,severity,time]);
+    if (time > 5) add('no_heartbeat','warning');
+    if (level < 20) add('low_battery', time > 5 ? 'info' : level < 10 ? 'critical' : 'warning');
+  }
+  return list.sort((a,b) => priority[a[2]] - priority[b[2]] || a[3] - b[3] || a[0].localeCompare(b[0]));
+}
+
+function update() {
+  const age = Number(el('age').value);
+  const battery = Number(el('battery').value);
+  el('time').value = minutes(age);
+  el('age').setAttribute('aria-valuetext', minutes(age));
+  el('charge').value = battery + '%';
+  el('battery').setAttribute('aria-valuetext', battery + '%');
+  const labels = {critical:text('Khẩn cấp','Critical'),warning:text('Cảnh báo','Warning'),info:text('Thông tin','Info')};
+  el('queue').replaceChildren(...alerts(age,battery).map(([robot,kind,severity], i) => {
+    const item = document.createElement('li');
+    const badge = document.createElement('span');
+    badge.className = severity;
+    badge.textContent = labels[severity];
+    const reason = kind === 'no_heartbeat' ? text('Mất tín hiệu','Missing heartbeat') :
+      severity === 'info' ? text('Pin yếu ở lần đo cũ','Past low reading') : text('Pin yếu','Low battery');
+    item.append((i+1) + '. ' + robot + ' ', badge, document.createElement('br'), reason);
+    return item;
+  }));
+  el('why').textContent = age > 5
+    ? text('Quá 5 phút, pin hiện tại chưa rõ. Cảnh báo mất tín hiệu đứng sau cảnh báo mới hơn của AMR-02.',
+           'After 5 minutes the charge is unknown. The missing heartbeat ranks behind the newer AMR-02 warning.')
+    : battery < 10
+    ? text('Pin dưới 10% và tín hiệu còn mới. AMR-01 đứng đầu vì mức khẩn cấp.',
+           'A fresh reading below 10% puts AMR-01 first with a critical alert.')
+    : battery < 20
+    ? text('Hai cảnh báo cùng mức. Tín hiệu mới hơn đứng trước. Nếu cùng thời điểm, AMR-01 đứng trước.',
+           'Both warnings have equal severity. The newer reading wins. At the same time AMR-01 wins the tie.')
+    : text('AMR-01 có tín hiệu mới và pin từ 20% trở lên. Chỉ AMR-02 còn cảnh báo.',
+           'AMR-01 is fresh with at least 20% charge. Only AMR-02 has an alert.');
+}
+
+function render() {
+  document.documentElement.lang = en ? 'en' : 'vi';
+  document.querySelectorAll('[data-vi]').forEach(node => node.textContent = en ? node.dataset.en : node.dataset.vi);
+  el('language').textContent = text('English','Tiếng Việt');
+  el('connect').href = 'https://app.vnrobo.com' + (en ? '/en' : '') + '/onboarding/robot';
+  el('guide').href = 'https://github.com/VnRobo/vnrobo-agent' + (en ? '#1-install-and-check-the-version' : '/blob/main/BAT-DAU.md');
+  for (const [id,age] of readings()) {
+    const button = el('r'+id);
+    button.setAttribute('aria-pressed', prediction === id);
+    button.querySelector('span').textContent = age ? text(minutes(age)+' trước', minutes(age)+' ago') : text('Vừa xong','Just now');
+  }
+  el('feedback').hidden = el('lab').hidden = !prediction;
+  if (prediction) {
+    el('feedback').textContent = (prediction === 2 ? text('Đúng. ','Correct. ') : text('Thử nhìn lại thời gian. ','Check the timestamps. ')) +
+      text('Ban đầu AMR-02 đứng đầu. Pin 12% được báo cách đây 2 phút, còn số đo 9% của AMR-01 đã cũ.',
+           'AMR-02 starts first. Its 12% reading is 2 minutes old, while the 9% reading for AMR-01 is stale.');
+    update();
+  }
+}
+
+for (const [id,,charge] of readings()) {
+  const button = document.createElement('button');
+  button.id = 'r'+id;
+  button.innerHTML = '<strong>'+nameOf(id)+'</strong><b>'+charge+'%</b><meter aria-hidden="true" min="0" max="100" low="10" high="20" optimum="80" value="'+charge+'"></meter><span></span>';
+  button.onclick = () => { prediction = id; render(); };
+  el('robots').append(button);
+}
+el('language').onclick = () => { en = !en; render(); };
+el('age').oninput = el('battery').oninput = update;
+el('fresh').onclick = () => { el('age').value = 0; update(); };
+el('reset').onclick = () => {
+  prediction = 0;
+  el('age').value = 6;
+  el('battery').value = 9;
+  render();
+  el('r1').focus();
+};
+render();
+</script>
+</html>
