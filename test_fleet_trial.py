@@ -12,7 +12,8 @@ class FleetTrialTests(unittest.TestCase):
         ids = [cell["id"] for cell in notebook["cells"]]
         self.assertEqual(len(set(ids)), len(ids))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
-        self.assertEqual(len(cells), 6)
+        self.assertEqual(len(cells), 7)
+        self.shift = "".join(next(c["source"] for c in cells if c["id"] == "fleet-shift-lab"))
         self.receipt = "".join(next(c["source"] for c in cells if c["id"] == "fleet-receipt-lab"))
         self.samples = "".join(cells[4]["source"])
         self.episodes = "".join(cells[3]["source"])
@@ -21,6 +22,40 @@ class FleetTrialTests(unittest.TestCase):
             self.assertEqual(cell["outputs"], [])
         self.practice = "".join(cells[1]["source"])
         self.code = "".join(cells[0]["source"])
+
+    def test_shift_counts_match_independent_send_schedules(self):
+        from collections import Counter
+
+        scope = {}
+        with patch("builtins.print") as output, patch("socket.socket") as network:
+            exec(self.shift, scope)
+            load = scope["shift_load"]
+            network.assert_not_called()
+        lines = [call.args[0] for call in output.call_args_list if call.args]
+        self.assertIn("36,000", lines[1])
+        self.assertIn("75 robot", lines[-2])
+        self.assertIn("75 robots", lines[-1])
+        self.assertEqual(load(75, 8, 60), (480, 36000, 2))
+        self.assertEqual(load(75, 8, 30), (960, 72000, 3))
+        for seconds in (30, 60, 120):
+            for robots in (1, seconds - 1, seconds, seconds + 1, 2 * seconds):
+                counts = Counter(t for i in range(robots) for t in range(i % seconds, 3600, seconds))
+                self.assertEqual(load(robots, 1, seconds),
+                                 (len(range(0, 3600, seconds)), sum(counts.values()), max(counts.values())))
+        self.assertEqual(load(1, 24, 120), (720, 720, 1))
+        for args in [(False, 8, 60), (0, 8, 60), (1.5, 8, 60), (10, 25, 60), (10, 0, 60),
+                     (10, True, 60), (10, 8, 0), (10, 8, 45), (10, 8, 60.0)]:
+            with self.assertRaises(ValueError):
+                load(*args)
+
+    def test_shift_handoff(self):
+        cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
+        text = {c["id"]: "".join(c["source"]) for c in cells}
+        for prefix in ("", "/en"):
+            self.assertIn(f"(https://vnrobo.com{prefix}/contact?interest=fleet-quote#name)", text["fleet-shift-result"])
+            self.assertIn(f"(https://app.vnrobo.com{prefix}/onboarding/robot)", text["fleet-connect"])
+        self.assertIn("fleet-shift", text)
+        self.assertEqual(Path(__file__).with_name("README.md").read_text().count("#scrollTo=fleet-shift)"), 2)
 
     def test_timeout_does_not_tell_the_sender_if_the_write_landed(self):
         scope = {}

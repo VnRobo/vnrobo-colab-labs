@@ -64,6 +64,10 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 ## Fleet Monitor · CPU
 
+[Ước tính số heartbeat trong một ca](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift) · [Plan heartbeat traffic for a shift](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
+
+So sánh gửi đồng loạt và chia đều theo giây, rồi soạn yêu cầu báo giá. Không cần tài khoản Fleet. / Compare aligned and staggered sends, then draft a quote request. No Fleet account needed.
+
 [Thử mất phản hồi sau khi gửi heartbeat](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt) · [Simulate a lost heartbeat reply](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-receipt)
 
 [Hướng dẫn gửi một lần bằng Python](https://github.com/VnRobo/vnrobo-agent/blob/main/BAT-DAU.md) · [Send once from your computer](https://github.com/VnRobo/vnrobo-agent/blob/main/README.md)
