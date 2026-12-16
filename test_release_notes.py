@@ -9,6 +9,22 @@ REPO = "VnRobo/vnrobo-colab-labs"
 
 
 class ReleaseNotesTest(unittest.TestCase):
+    def test_browser_challenge_precedes_gpu_setup(self):
+        page = (ROOT / "README.md").read_text(encoding="utf-8")
+        intro, rest = page.split("## Walk to Grasp", 1)
+        links = re.findall(r"\]\(([^)]+)\)", intro)
+        self.assertEqual(links[:2], [
+            f"https://app.vnrobo.com{prefix}/lab-preview#height-task" for prefix in ("", "/en")
+        ])
+        self.assertIn(f"https://colab.research.google.com/github/{REPO}/blob/main/g1_locomotion_training.ipynb", links)
+        self.assertIn("https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb", links)
+        headings = re.findall(r"^#{2,3} (.+)$", rest, re.MULTILINE)
+        anchors = ["#" + h.lower().replace("·", "").replace(" ", "-") for h in headings]
+        jumps = [link for link in links if link.startswith("#")]
+        self.assertEqual(len(set(jumps)), 5)
+        for jump in jumps:
+            self.assertEqual(anchors.count(jump), 1, jump)
+
     def test_download_identity(self):
         for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "g1-sampling-v2", "fleet-triage", "walk-score"):
             with self.subTest(lab=lab):
