@@ -240,15 +240,40 @@ class FleetTrialTests(unittest.TestCase):
                     exec(self.code, {})
                 run.assert_not_called()
 
+    def test_sample_links_match_the_validated_sliders(self):
+        rich = MagicMock()
+        rich.Markdown.side_effect = str
+        with patch.dict("sys.modules", {"IPython.display": rich}), patch("builtins.print"), \
+                patch("socket.socket") as network:
+            for minutes, battery in [(6, 9), (0, 0), (10, 100), (5, 20)]:
+                with self.subTest(minutes=minutes, battery=battery):
+                    rich.reset_mock()
+                    code = self.practice.replace("minutes = 6", f"minutes = {minutes}")
+                    exec(code.replace("battery = 9", f"battery = {battery}"), {})
+                    rich.display.assert_called_once()
+                    links = rich.display.call_args.args[0]
+                    suffix = f"#fleet-sample/{battery}/{minutes}"
+                    self.assertIn(f"](https://app.vnrobo.com/{suffix})", links)
+                    self.assertIn(f"](https://app.vnrobo.com/en{suffix})", links)
+            for original, invalid in [("minutes = 6", "minutes = 11"), ("battery = 9", "battery = False"),
+                                      ("battery = 9", "battery = '9/1'")]:
+                rich.reset_mock()
+                with self.assertRaises(ValueError):
+                    exec(self.practice.replace(original, invalid), {})
+                rich.display.assert_not_called()
+            network.assert_not_called()
+
     def test_sample_alerts(self):
         scope = {}
-        with patch("builtins.print") as output:
+        with patch.dict("sys.modules", {"IPython.display": None}), patch("builtins.print") as output:
             exec(self.practice, scope)
         sample = scope["fleet_sample"]
         missing = ("no_heartbeat", "warning")
         history = ("low_battery", "info")
         self.assertEqual(scope["alerts"], [missing, history])
-        self.assertEqual(output.call_count, 3)
+        self.assertEqual(output.call_count, 4)
+        output.assert_called_with("VI · https://app.vnrobo.com/#fleet-sample/9/6\n"
+                                  "EN · https://app.vnrobo.com/en#fleet-sample/9/6")
         self.assertEqual(sample(5, 9), [("low_battery", "critical")])
         self.assertEqual(sample(5, 10), [("low_battery", "warning")])
         self.assertEqual(sample(0, 19), [("low_battery", "warning")])
