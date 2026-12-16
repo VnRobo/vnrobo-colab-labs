@@ -41,6 +41,13 @@ article .row{flex-wrap:nowrap}
 #result{margin-top:1rem}
 #result strong{font-size:1.35rem;color:#a7f2cc}
 #hint{font-size:.93rem}
+#comparison{border:1px solid #98adb4;border-radius:1rem;background:white;margin-bottom:1rem;padding:1rem;break-inside:avoid}
+#comparison .grid{margin:.65rem 0}
+#comparison .grid div{padding:.6rem .8rem;border-radius:.6rem;background:#eff4f7}
+#comparison .grid div+div{background:#dff7ec}
+#comparison b{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums}
+#changes{margin:0;color:#154669;font-weight:650;white-space:pre-line}
+#restore:disabled{opacity:.55;cursor:default}
 footer{justify-content:flex-start}
 @media(max-width:680px){.grid{grid-template-columns:1fr}#controls{gap:.4rem}#actions{justify-content:flex-start}}
 @media print{body{background:white;padding:0;font-size:10pt}button:not([aria-pressed=true]),input,footer,#actions{display:none}#controls,#result,#result strong,output,[aria-pressed=true]{color:black;background:white}.grid{grid-template-columns:1fr 1fr}article{padding:.5rem}}
@@ -56,9 +63,19 @@ footer{justify-content:flex-start}
 <label><span id="angle"></span><output for="deg" id="yaw"></output><input id="deg" type="range" min="1" max="15" value="5"></label>
 </div>
 <p id="hint"></p>
+<section id="comparison" aria-labelledby="compareTitle" hidden>
+<div class="row"><h2 id="compareTitle"></h2><button id="restore"></button></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="grid">
+<div><span id="original"></span><b id="baseline"></b></div>
+<div><span id="adjusted"></span><b id="current"></b></div>
+</div>
+<p id="changes"></p>
+</div>
+</section>
 <div class="grid" id="cards"></div>
 <div class="row" id="actions"><button id="check" disabled></button><span id="progress" role="status"></span><button id="reset"></button></div>
-<section id="result" hidden tabindex="-1"><strong id="total"></strong><p id="prefix"></p><p id="lesson"></p><button id="print"></button></section>
+<section id="result" hidden tabindex="-1"><strong id="total"></strong><p id="prefix"></p><p id="lesson"></p><button id="adjust"></button> <button id="print"></button></section>
 </main>
 <footer><span id="online"></span><a id="read"></a><a id="lab"></a></footer>
 <script>
@@ -77,6 +94,29 @@ const trials = [
 ];
 const choices = trials.map(() => null);
 let graded = false;
+let baseline;
+function snapshot() {
+  return {mm:el('mm').value, deg:el('deg').value, passed:trials.map(row => score(row) === 'pass')};
+}
+function compareLimits() {
+  const now = snapshot();
+  const describe = run => run.mm + ' mm · ' + run.deg + '° · ' + run.passed.filter(Boolean).length + '/6';
+  const verdict = passed => passed ? t('Đạt','Pass') : t('Trượt','Fail');
+  const changes = [];
+  now.passed.forEach((value, i) => {
+    if (value !== baseline.passed[i]) {
+      changes.push(t('Lượt ', 'Trial ') + (i+1) + ' · ' + verdict(!value) + ' → ' + verdict(value));
+    }
+  });
+  el('compareTitle').textContent = t('Số lượt robot đạt', 'Successful placements');
+  el('original').textContent = t('Lúc chấm', 'When graded');
+  el('adjusted').textContent = t('Hiện tại', 'Current limits');
+  el('baseline').textContent = describe(baseline);
+  el('current').textContent = describe(now);
+  el('changes').textContent = changes.join('\n') || t('Kết quả cả sáu lượt không đổi.', 'No change across the six trials.');
+  el('restore').textContent = t('Về giới hạn lúc chấm', 'Restore graded limits');
+  el('restore').disabled = baseline.mm === now.mm && baseline.deg === now.deg;
+}
 function score(row) {
   if (row.assisted) return 'assisted';
   if (row.stage < 4) return 'carry';
@@ -113,6 +153,8 @@ function update() {
   el('progress').textContent = t('Đã chọn ', 'Answered ') + answered + '/6';
   el('check').disabled = answered !== 6 || graded;
   el('result').hidden = !graded;
+  el('comparison').hidden = !graded;
+  if (graded) compareLimits();
   const scores = trials.map(score);
   const passed = scores.filter(s => s === 'pass').length;
   const correct = scores.filter((s,i) => choices[i] === (s === 'pass')).length;
@@ -131,6 +173,7 @@ function update() {
   el('prefix').textContent = t('Số lượt tự hoàn thành từng bước tính từ đầu', 'Unaided attempts completing each stage in sequence') + ' · ' +
     stages.map((s,i) => s + '\u00a0' + trials.filter(r => !r.assisted && r.stage > i).length).join(' → ');
   el('lesson').textContent = t('Giữ giới hạn vị trí ở 10 mm. So sánh 11° với 12°. Chỉ lượt 3 đổi kết quả vì sai số góc đúng 12°. Cả sáu lượt vẫn được tính.', 'Keep the position limit at 10 mm. Compare 11° with 12°. Only trial 3 changes because its angular error is exactly 12°. All six attempts still count.');
+  el('adjust').textContent = t('So sánh giới hạn', 'Compare limits');
   el('print').textContent = t('In kết quả', 'Print results');
 }
 function render() {
@@ -178,16 +221,29 @@ function render() {
 el('lang').onclick = () => { en = !en; render(); };
 el('reset').onclick = () => {
   choices.fill(null);
+  baseline = null;
   graded = false;
   el('mm').value = 10;
   el('deg').value = 5;
   render();
   el('mm').focus();
 };
+el('restore').onclick = () => {
+  if (!graded) return;
+  el('mm').value = baseline.mm;
+  el('deg').value = baseline.deg;
+  render();
+  el('mm').focus();
+};
 el('check').onclick = () => {
+  baseline = snapshot();
   graded = true;
   update();
   el('result').focus();
+};
+el('adjust').onclick = () => {
+  el('controls').scrollIntoView();
+  el('deg').focus({preventScroll:true});
 };
 el('print').onclick = () => window.print();
 for (const id of ['mm','deg']) el(id).oninput = render;

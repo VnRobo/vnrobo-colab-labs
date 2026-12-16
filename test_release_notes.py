@@ -26,18 +26,23 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertEqual(anchors.count(jump), 1, jump)
 
     def test_download_identity(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "fleet-triage", "walk-score"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "fleet-triage", "walk-score", "walk-score-v2"):
             with self.subTest(lab=lab):
                 tag = lab if lab.endswith(("-v2", "-v3")) else lab + "-v1"
                 page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
                 filename = lab.removesuffix("-v2").removesuffix("-v3") + ".html"
-                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling", "g1-class") else ROOT
+                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling", "g1-class", "walk-score") else ROOT
                 if lab == "fleet-battery-v2":
                     folder = ROOT / "releases/v2"
                 digest = hashlib.sha256((folder / filename).read_bytes()).hexdigest()
                 self.assertIn(f"SHA-256 `{digest}`", page)
                 self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
                                  [f"https://github.com/{REPO}/releases/download/{tag}/{filename}"])
+
+    def test_walk_download(self):
+        page = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"](https://github.com/{REPO}/releases/download/walk-score-v2/walk-score.html)", page)
+        self.assertNotIn("/download/walk-score-v1/", page)
 
     def test_g1_entry_points(self):
         releases = f"https://github.com/{REPO}/releases"
@@ -67,7 +72,7 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertLess(followup.index("#pricing"), followup.index("fleet-quote"))
 
     def test_localized_destinations(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "walk-score", "fleet-triage"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "walk-score", "walk-score-v2", "fleet-triage"):
             tag = lab if lab.endswith(("-v2", "-v3")) else lab + "-v1"
             page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
             vi, en = page.split("### Tiếng Việt")[1].split("### English")
