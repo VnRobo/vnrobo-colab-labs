@@ -18,7 +18,8 @@ const path = require('node:path')
       await fit()
       assert.equal(await page.locator('html').getAttribute('lang'),locale)
       assert.deepEqual(await page.locator('#plan a').evaluateAll(a => a.map(v=>v.href)),
-        ['phieu-hoc-vien-vi.pdf','student-worksheet-en.pdf','du-lieu-g1-vi-en.pdf'].map(f=>'https://app.vnrobo.com/worksheets/g1/'+f))
+        ['phieu-hoc-vien-vi.pdf','student-worksheet-en.pdf','du-lieu-g1-vi-en.pdf'].map(f=>
+          process.argv[3]==='--offline-kit' ? new URL(f,page.url()).href : 'https://app.vnrobo.com/worksheets/g1/'+f))
       if (process.env.SHOTS) await page.screenshot({path:path.join(process.env.SHOTS,'class-'+width+'.png'),fullPage:true})
       for (const [vi,en,devices,pairs,online,cards,pages] of [
         [12,5,6,8,6,3,3],[0,1,0,0,0,1,1],[6,0,8,3,3,0,1],
