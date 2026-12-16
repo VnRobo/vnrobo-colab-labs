@@ -165,5 +165,5 @@ class SamplingExercise(unittest.TestCase):
         self.assertEqual(cells["g1-ten"]["metadata"]["id"], "g1-ten")
         self.assertEqual(Path(__file__).with_name("README.md").read_text().count("#scrollTo=g1-ten)"), 2)
         for prefix in ("", "/en"):
-            self.assertIn(f"](https://app.vnrobo.com{prefix}/lab-preview#lab-preview-next)",
+            self.assertIn(f"](https://app.vnrobo.com{prefix}/lab-preview?preview_from=colab-g1-ten#lab-preview-next)",
                           "".join(cells["g1-ten-result"]["source"]))
