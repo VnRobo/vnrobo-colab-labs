@@ -33,8 +33,26 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
           Array.from(r.cells,c=>c.textContent))),expected);
       };
       await episodes([['6–9','5%','10']]);
+      const result=p.locator('#result');
+      const reading=p.locator('#reading');
+      const age=p.locator('#age');
+      assert.equal(await reading.inputValue(),'8 · 9%');
+      await p.click('#limit');
+      assert.equal(await result.getAttribute('class'),'critical');
+      await age.press('ArrowRight');
+      assert.equal(await age.inputValue(),'301');
+      assert.match(await result.textContent(),lang==='vi'?/Mất tín hiệu.*9%.*Chưa biết/:/No heartbeat.*9%.*unknown/);
+      await p.click('#lang');
+      assert.equal(await age.inputValue(),'301');
+      assert.equal(await reading.inputValue(),'8 · 9%');
+      await p.click('#lang');
+      await fits();
+      await p.locator('#replay').screenshot({path:path.join(process.env.SHOTS||'/tmp',width+'-replay.png')});
+      await episodes([['6–9','5%','10']]);
       await upload('batteryLevel\n20\n10\n9\n45\n19');
       await p.waitForFunction(()=>document.querySelectorAll('#rows tr').length===5);
+      assert.equal(await reading.inputValue(),'5 · 19%');
+      assert.equal(await age.inputValue(),'0');
       await episodes([['2–3','9%','4'],['5','19%',lang==='vi'?'Chưa thấy':'None yet']]);
       await p.check('#filter');
       await episodes([['2–3','9%','4'],['5','19%',lang==='vi'?'Chưa thấy':'None yet']]);
@@ -49,6 +67,21 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
       assert.deepEqual(await p.locator('#rows span').evaluateAll(ns=>ns.map(n=>n.className)),oracle);
       assert.deepEqual(await p.locator('#stats strong').allTextContents(),['10','10','81']);
       assert.equal(await p.locator('circle').count(),101);
+      const matrix=await p.evaluate(()=>{
+        const pick=document.getElementById('reading');
+        return Array.from(pick.options,(_,i)=>{
+          pick.selectedIndex=i;
+          pick.dispatchEvent(new Event('change'));
+          const states=[];
+          for (const id of ['fresh','limit','late']) {
+            document.getElementById(id).click();
+            const result=document.getElementById('result');
+            states.push([result.className,result.textContent.includes(i+'%'),result.querySelector('strong').textContent.includes('%')]);
+          }
+          return states;
+        });
+      });
+      assert.deepEqual(matrix,oracle.map(level=>[[level,true,true],[level,true,true],['warning',true,false]]));
       await p.check('#filter');
       assert.equal(await rows.count(),20);
       await p.click('#lang');
@@ -67,6 +100,8 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
         await p.locator('#alert').waitFor();
         if(String(bad).includes('secret')) assert.match(await p.textContent('#alert'),/3/);
         assert.equal(await rows.count(),0);
+        assert.equal(await result.textContent(),'');
+        assert.equal(await reading.locator('option').count(),0);
         await episodes([]);
         assert.equal(await p.locator('circle').count(),0);
         assert(!/private.csv|secret/.test(await p.textContent('body')));
@@ -88,7 +123,7 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
       assert.deepEqual(traffic,[]);
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log(width,lang,'101 comparisons, invalid files, reset and offline OK');
+      console.log(width,lang,'101 battery levels at 0, 300 and 301 seconds, invalid files, reset and offline OK');
     }
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

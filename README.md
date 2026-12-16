@@ -168,11 +168,11 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 **Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then check the CSV locally.
 
-[Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2)
+[Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3)
 
-Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Không cần Python.
+Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Chọn lần đo thứ 8 của mẫu (9%) và so sánh 5:00 với 5:01. CSV không có dấu thời gian nên bạn tự đặt thời gian giả lập.
 
-Explore the sample or filter alerts in your own CSV offline in a browser. No Python required.
+Explore the sample or filter alerts in your own CSV offline in a browser. For sample reading 8 (9%), compare 5:00 with 5:01. You set the simulated time because the CSV has no timestamps.
 
 [Tải bài xếp cảnh báo ngoại tuyến](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · Mở tệp HTML bằng trình duyệt có JavaScript. Chọn một trong ba robot rồi thử thay đổi mức pin và thời gian. Không cần tài khoản.
 
