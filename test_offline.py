@@ -11,8 +11,13 @@ if __name__ == "__main__":
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":
                 exec("".join(cell["source"]), scope)
-    print(json.dumps({
+    trials = {
         f"{step}/{start}": scope["sample"](step, start)
         for step in (50, 100, 200, 400)
         for start in (0, 50)
-    }))
+    }
+    results = {
+        prior: [scope["ten_second_reading"](delay, prior)[:2] for delay in range(201)]
+        for prior in ("standing", "other_mode", "missing")
+    }
+    print(json.dumps({"trials": trials, "ten": results}))

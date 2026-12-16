@@ -1,0 +1,31 @@
+[**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v2/g1-sampling.html) · `g1-sampling.html`
+
+### Tiếng Việt
+
+Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Thay đổi khoảng lấy mẫu. Khi nào cảm biến bỏ lỡ độ lệch 20 mm?
+
+**Thử thêm 1 ms.** Ở bài 02, giữ mẫu trước là Đứng và chọn độ trễ 150 ms. Dự đoán kết quả ở giây thứ 10, rồi bấm **+1 ms** và dự đoán lần nữa. Vì sao hai kết quả khác nhau?
+
+[Thử chọn dung sai G1 trực tuyến](https://app.vnrobo.com/lab-preview#height-task)
+
+[Chia nhóm và tính số bản in cho lớp G1](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
+
+[Cần phiếu in hoặc thẻ số liệu? Mở G1 Preview](https://app.vnrobo.com/lab-preview#lab-preview-worksheet) · [Trao đổi về lớp học](https://vnrobo.com/contact?interest=classes-projects#name)
+
+Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hiện bản xem trước, hãy mở tệp bằng trình duyệt.
+
+### English
+
+Open the saved file in a browser with JavaScript enabled and choose **English**. The exercise uses synthetic data. No sign-in or hardware is needed. Change the sampling interval. When does the sensor miss a 20 mm deviation?
+
+**Try one extra millisecond.** In exercise 02, keep the previous sample at Standing and set the delay to 150 ms. Predict the result at ten seconds, press **+1 ms** and predict again. Why did the result change?
+
+[Try the G1 tolerance challenge online](https://app.vnrobo.com/en/lab-preview#height-task)
+
+[Plan G1 groups and print counts](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
+
+[Find printable worksheets and data cards in G1 Preview](https://app.vnrobo.com/en/lab-preview#lab-preview-worksheet) · [Discuss a class](https://vnrobo.com/en/contact?interest=classes-projects#name)
+
+You can disconnect after saving the file. If your phone shows a preview, open the file in a browser.
+
+SHA-256 `b060f88e43de462a0ec11c32a9d0e485aafd4c7618ef5b6cd23cbe93897498a6`

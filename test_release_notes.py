@@ -10,12 +10,12 @@ REPO = "VnRobo/vnrobo-colab-labs"
 
 class ReleaseNotesTest(unittest.TestCase):
     def test_download_identity(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "fleet-triage", "walk-score"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "g1-sampling-v2", "fleet-triage", "walk-score"):
             with self.subTest(lab=lab):
                 tag = lab if lab.endswith("-v2") else lab + "-v1"
                 page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
                 filename = lab.removesuffix("-v2") + ".html"
-                folder = ROOT / "releases/v1" if lab == "fleet-battery" else ROOT
+                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling") else ROOT
                 digest = hashlib.sha256((folder / filename).read_bytes()).hexdigest()
                 self.assertIn(f"SHA-256 `{digest}`", page)
                 self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
@@ -40,7 +40,7 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertLess(followup.index("#pricing"), followup.index("fleet-quote"))
 
     def test_localized_destinations(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "walk-score", "fleet-triage"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "g1-sampling", "g1-sampling-v2", "walk-score", "fleet-triage"):
             tag = lab if lab.endswith("-v2") else lab + "-v1"
             page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
             vi, en = page.split("### Tiếng Việt")[1].split("### English")
@@ -72,7 +72,9 @@ class ReleaseNotesTest(unittest.TestCase):
                     self.assertEqual(links[-1], contact + "?interest=classes-projects#name")
                     if lab == "g1-class":
                         self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview"])
-                    elif lab == "g1-sampling":
+                    elif lab in ("g1-sampling", "g1-sampling-v2"):
+                        if lab == "g1-sampling-v2":
+                            self.assertEqual(links.pop(0), f"https://app.vnrobo.com{prefix}/lab-preview#height-task")
                         self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/g1-class-v1")
                         self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview#lab-preview-worksheet"])
                     else:

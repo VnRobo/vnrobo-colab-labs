@@ -29,7 +29,18 @@ td,th{text-align:right;border-bottom:1px solid #d4e1e8;padding:7px 3px;font-size
 td:first-child,th:first-child{text-align:left}
 footer{justify-content:flex-start;margin-top:14px}
 a{color:#005d62;padding:8px 0}
-@media print{header button,footer,#run,#reset{display:none}}
+#ten h2{line-height:1.2;margin:16px 0 8px}
+.delay-label,.timeline,#verdict:not(:empty){margin:16px 0}
+#delay{flex:1;min-width:0;height:44px;accent-color:#006a68}
+#ms,#arrival,.timeline{font-variant-numeric:tabular-nums}
+.timeline{background:#102d42;border-radius:12px;color:white;padding:16px}
+.timeline small{color:#b6efe8;margin-top:8px}
+.track{position:relative;height:8px;background:#486579;border-radius:5px;margin:8px 0 14px}
+.track:after{content:"";position:absolute;left:20%;top:-6px;height:20px;border-left:2px dashed white}
+#span{height:100%;background:#45d4bd;border-radius:5px}
+#answers button{flex:1 1 110px;color:#005d62;border-color:#008174}
+#verdict:not(:empty){background:#e5f6f3;border-radius:12px;padding:14px}
+@media print{header button,footer,#run,#reset,#restart,#answers{display:none}}
 </style>
 <main>
 <header><strong>VnRobo · G1</strong><button id="lang" lang="en">English</button></header>
@@ -64,6 +75,36 @@ a{color:#005d62;padding:8px 0}
 <table id="history" hidden><thead><tr><th data-en="Step (ms)">Bước (ms)</th><th data-en="Start (ms)">Đầu (ms)</th><th data-en="Count">Mẫu</th><th data-en="Peak (mm)">Đỉnh (mm)</th></tr></thead><tbody id="trials"></tbody></table>
 <p id="insight" hidden data-en="The same 100 ms interval yields 20 or 10 mm depending on the start. A flat set of readings cannot prove the object stayed still.">Cùng bước 100 ms nhưng đổi lúc bắt đầu thì đỉnh đo được là 20 hoặc 10 mm. Các mẫu bằng nhau chưa đủ để kết luận vật đứng yên.</p>
 <small data-en="Trials stay on this page until you reset or reload. Links below need internet access.">Kết quả chỉ giữ trên trang đến khi bạn làm lại hoặc tải lại. Các liên kết sau cần Internet.</small>
+</section>
+<section id="ten" aria-labelledby="tenTitle">
+<div class="row"><small data-en="02 · Synthetic standing trial">02 · Mô phỏng tư thế đứng</small><button id="restart" data-en="Reset trial">Thử lại</button></div>
+<h2 id="tenTitle" data-en="What was the base height at 10 seconds?">Đế robot cao bao nhiêu ở giây thứ 10?</h2>
+<p data-en="A new standing sample reads 720 mm. Can you use it to report base height at exactly 10 s? For this exercise, interpolation requires two standing readings at most 200 ms apart.">Mẫu mới khi đứng cho số đo 720 mm. Có thể dùng nó để báo chiều cao đế robot đúng giây thứ 10 không? Trong bài này, để nội suy cần hai số đo cùng ở chế độ đứng, cách nhau tối đa 200 ms.</p>
+<label><span data-en="Previous sample at 9.950 s">Mẫu trước tại 9,950 s</span>
+<select id="prior">
+<option value="standing" data-en="Standing · 680 mm">Đứng · 680 mm</option>
+<option value="other_mode" data-en="Other controller · 680 mm">Bộ điều khiển khác · 680 mm</option>
+<option value="missing" data-en="Missing height">Thiếu số đo chiều cao</option>
+</select></label>
+<div class="row delay-label"><label for="delay" data-en="New sample delay after 10 s">Độ trễ của mẫu mới sau 10 s</label><output id="ms" for="delay"></output></div>
+<div class="row">
+<button id="minus">−1 ms</button>
+<input type="range" id="delay" min="0" max="200" value="150" step="1">
+<button id="plus">+1 ms</button>
+</div>
+<div class="timeline">
+<div class="track"><div id="span" aria-hidden="true"></div></div>
+<div class="row"><span data-en="Target · 10 s">Mốc · 10 s</span><strong id="arrival"></strong></div>
+<small id="gap"></small>
+</div>
+<p data-en="Predict the result. Then add 1 ms and try again.">Hãy dự đoán kết quả. Sau đó tăng thêm 1 ms rồi thử lại.</p>
+<div class="row" id="answers">
+<button data-kind="measured" data-en="Measured">Đo trực tiếp</button>
+<button data-kind="estimated" data-en="Estimated">Nội suy</button>
+<button data-kind="unavailable" data-en="Unavailable">Không xác định</button>
+</div>
+<div id="verdict" role="status" aria-atomic="true"></div>
+<footer><a id="challenge" data-en="Try the G1 tolerance challenge online">Thử chọn dung sai G1 trực tuyến</a></footer>
 <footer><a id="preview" data-en="Try the G1 worksheet">Thử phiếu G1</a><a id="contact" data-en="Discuss a class">Trao đổi về lớp học</a></footer>
 </section>
 </main>
@@ -132,7 +173,7 @@ function clearResult() {
   el('samples').open = false;
   render();
 }
-document.querySelectorAll('select').forEach(node=>node.onchange=clearResult);
+document.querySelectorAll('#step,#start,#guess').forEach(node=>node.onchange=clearResult);
 el('reset').onclick = () => {
   historyRows.clear();
   el('step').value='200';
@@ -140,6 +181,62 @@ el('reset').onclick = () => {
   el('guess').value='';
   clearResult();
 };
+let prediction = '';
+function showTen() {
+  const delay = el('delay').valueAsNumber;
+  const prior = el('prior').value;
+  const gap = 50 + delay;
+  const fmt = (value, digits) => value.toFixed(digits).replace('.', tr(',', '.'));
+  el('ms').textContent = delay + ' ms';
+  el('delay').setAttribute('aria-valuetext', delay + ' ms');
+  el('minus').disabled = delay === 0;
+  el('plus').disabled = delay === 200;
+  el('arrival').textContent = tr('Mẫu · ','Sample · ') + fmt(10 + delay / 1000, 3) + ' s';
+  el('span').style.width = gap / 250 * 100 + '%';
+  el('gap').textContent = tr('Khoảng thời gian','Time span') + ' · 50 + ' + delay + ' = ' + gap + ' ms';
+  el('challenge').href = 'https://app.vnrobo.com' + (english ? '/en' : '') + '/lab-preview#height-task';
+  const result = el('verdict');
+  result.replaceChildren();
+  if (!prediction) return;
+
+  let kind = 'unavailable';
+  let reason;
+  if (delay === 0) {
+    kind = 'measured';
+    reason = tr('Có số đo 720 mm đúng giây thứ 10. Không cần mẫu trước.','The 720 mm sample lands exactly at 10 s. No previous reading is needed.');
+  } else if (prior === 'other_mode') {
+    reason = tr('Bộ điều khiển đã thay đổi giữa hai mẫu.','The controller changed between samples.');
+  } else if (prior === 'missing') {
+    reason = tr('Thiếu chiều cao ở mẫu trước. Một điểm không đủ để nội suy.','The earlier height is missing. One point cannot support interpolation.');
+  } else if (gap > 200) {
+    reason = tr('Hai mẫu cách nhau quá xa. ','The readings are too far apart. ') + gap + ' ms > 200 ms.';
+  } else {
+    kind = 'estimated';
+    const height = 680 + (720 - 680) * 50 / gap;
+    reason = '680 + (720 − 680) × 50 / ' + gap + ' ≈ ' + fmt(height, 2) + ' mm. ' +
+      tr('Đây là ước tính tuyến tính giữa hai mẫu.','This is a linear estimate between samples.');
+  }
+  const heading = document.createElement('strong');
+  heading.textContent = (prediction === kind ? tr('Đúng rồi! ','Correct! ') : tr('Xem lại nhé. ','Check again. ')) +
+    document.querySelector('[data-kind="'+kind+'"]').textContent;
+  result.append(heading, document.createElement('br'), reason);
+}
+function changeTen() {
+  prediction = '';
+  showTen();
+}
+el('delay').oninput = changeTen;
+el('prior').onchange = changeTen;
+el('minus').onclick = () => { el('delay').stepDown(); changeTen(); };
+el('plus').onclick = () => { el('delay').stepUp(); changeTen(); };
+el('restart').onclick = () => {
+  el('prior').value = 'standing';
+  el('delay').value = '150';
+  changeTen();
+};
+for (const button of document.querySelectorAll('[data-kind]')) {
+  button.onclick = () => { prediction = button.dataset.kind; showTen(); };
+}
 function language(en) {
   english = en;
   document.documentElement.lang = en ? 'en' : 'vi';
@@ -148,6 +245,7 @@ function language(en) {
   el('lang').lang = tr('en','vi');
   for (const [node,vi] of texts) node.textContent = tr(vi,node.dataset.en);
   render();
+  showTen();
 }
 el('lang').onclick = () => language(!english);
 language(navigator.language.startsWith('en'));
