@@ -1,10 +1,14 @@
-[**Gói ngoại tuyến 20 phút · Offline 20-minute kit (ZIP)**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-class-20min.zip)
+[**Gói ngoại tuyến 20 phút · Offline 20-minute kit (ZIP)**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-class-guide.zip)
+
+Trong gói ZIP, kế hoạch soạn sẵn yêu cầu hướng dẫn theo số học viên, ngôn ngữ và số máy. Bạn quyết định có sao chép và dán vào trang liên hệ hay không.
+
+The ZIP planner drafts a guide request using class size, worksheet languages and device availability. You choose whether to copy it into the contact form.
 
 Giải nén cả bốn tệp cùng một thư mục, mở `g1-class.html` rồi nhấn vào từng loại phiếu để in. Nhập 0 máy nếu dạy hoàn toàn bằng giấy. Chỉ phần xem mô phỏng và liên hệ cần mạng.
 
 Extract all four files into the same folder, open `g1-class.html` and select each sheet to print. Enter zero devices for a paper class. Only the simulation preview and contact links need internet access.
 
-ZIP SHA-256 `e2b893f9c7b573008995896c924476ee888a999b329e143e8d033ef4202b8c40`
+ZIP SHA-256 `f936f66fdb3233f772d351f8972f38098127dd1f4cb4fb770f548ddcc55ec403`
 
 ## Chỉ tải HTML · Standalone HTML
 

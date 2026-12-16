@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
-PACK = HERE / "g1-class-20min.zip"
+PACK = HERE / "g1-class-guide.zip"
 ORIGIN = "https://app.vnrobo.com/worksheets/g1/"
 PDFS = {
     "phieu-hoc-vien-vi.pdf": "7b87fee2062c164ee2359bc1728d5b9839074a2f93eb80fa9a0faec565490fd1",

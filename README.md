@@ -65,7 +65,11 @@ At 10 mm and 5°, **you can score 6/6 while the robot passes only 1/6**. Cover t
 
 ## Lớp G1 trong 20 phút · 20-minute G1 class
 
-[Tải gói ngoại tuyến · Download the offline kit (ZIP)](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-class-20min.zip) · [Chỉ lấy công cụ · Planner only](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
+[Tải gói ngoại tuyến · Download the offline kit (ZIP)](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-class-guide.zip)
+
+Trong gói ZIP, kế hoạch soạn sẵn yêu cầu hướng dẫn theo số học viên, ngôn ngữ và số máy. Bạn quyết định có sao chép và dán vào trang liên hệ hay không.
+
+The ZIP planner drafts a guide request using class size, worksheet languages and device availability. You choose whether to copy it into the contact form. · [Chỉ lấy công cụ · Planner only](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
 
 Giải nén cả thư mục rồi mở `g1-class.html`. Nhập số học viên dùng từng ngôn ngữ và số máy có mạng. Nếu không có mạng, nhập 0 máy. Mở hai phiếu Việt, Anh và trang thẻ song ngữ ngay trong kế hoạch để in theo số lượng đã tính.
 
