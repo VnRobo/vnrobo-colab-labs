@@ -75,6 +75,12 @@ Use G1 Preview or printed cards when devices are scarce. Download the PDFs befor
 
 [Tải hai bài G1 ngoại tuyến · Download both offline G1 exercises](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v2/g1-sampling.html)
 
+**ZIP · 15 phút / 15 minutes** · [Học viên / Student](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-student.zip) · [Giáo viên có đáp án / Teacher with keys](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-teacher.zip)
+
+Giải nén trước khi mở bài. Chỉ chia sẻ thư mục `student` với học viên. Trong đó có bài HTML và phiếu PDF tiếng Việt, tiếng Anh.
+
+Extract before opening. Share only the `student` folder with learners. It contains the HTML lab and both Vietnamese and English worksheets.
+
 **Thực hành trên giấy · Paper lab (15 min)**
 
 | G1 · A4 | Tiếng Việt | English |
