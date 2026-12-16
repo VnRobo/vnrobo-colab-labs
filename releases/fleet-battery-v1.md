@@ -8,7 +8,7 @@ Mở tệp vừa tải trong trình duyệt có JavaScript. Bạn có thể ng�
 
 Tệp CSV UTF-8 gồm một cột `batteryLevel`, từ 1 đến 200 số nguyên 0–100, tối đa 8192 byte. Mỗi dòng là một tín hiệu mới của robot trực tuyến. Số dòng cảnh báo có thể khác số sự cố.
 
-[Thử tín hiệu cũ](https://app.vnrobo.com/#fleet-sample)
+So sánh hai tín hiệu mẫu trong Fleet Monitor. Cùng mức pin 9%, cảnh báo thay đổi thế nào từ [6 phút trước](https://app.vnrobo.com/#fleet-sample/9/6) đến [vừa cập nhật](https://app.vnrobo.com/#fleet-sample/9/0)?
 
 [Thiết lập robot thử](https://app.vnrobo.com/onboarding/robot) · [Yêu cầu báo giá Fleet](https://vnrobo.com/contact?interest=fleet-quote#name)
 
@@ -20,7 +20,7 @@ Open the downloaded file in a browser with JavaScript enabled. You can disconnec
 
 Use a single UTF-8 column called `batteryLevel` with 1–200 whole percentages from 0 to 100, up to 8192 bytes. Each row represents a fresh reading from an online robot. Several alerts can describe the same incident.
 
-[Try a stale reading](https://app.vnrobo.com/en#fleet-sample)
+Compare two Fleet Monitor examples. At 9% battery, how does the alert change between [6 minutes ago](https://app.vnrobo.com/en#fleet-sample/9/6) and [a fresh reading](https://app.vnrobo.com/en#fleet-sample/9/0)?
 
 [Set up a test robot](https://app.vnrobo.com/en/onboarding/robot) · [Request a Fleet quote](https://vnrobo.com/en/contact?interest=fleet-quote#name)
 

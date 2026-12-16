@@ -4,7 +4,9 @@
 
 Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Dự đoán cảnh báo nào đứng đầu. Giữ pin ở 9% rồi đổi tuổi số đo từ 5 lên 6 phút.
 
-[Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Thử Fleet Monitor trên trình duyệt](https://app.vnrobo.com/#fleet-sample)
+[Xem biểu đồ pin từ CSV trên máy](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2)
+
+Kiểm tra riêng AMR-01 trong Fleet Monitor. So sánh mức pin 9% ở [phút thứ 5](https://app.vnrobo.com/#fleet-sample/9/5) và [phút thứ 6](https://app.vnrobo.com/#fleet-sample/9/6). Cảnh báo nào được ưu tiên ở mỗi thời điểm?
 
 **Ba robot trực ca 8 giờ.** Mỗi robot gửi một heartbeat mỗi 30 giây, bắt đầu ngay đầu ca và dừng trước khi hết ca. Nếu không gửi lại, cả đội gửi bao nhiêu lượt?
 
@@ -27,7 +29,9 @@ Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hi
 
 Open the saved file in a browser with JavaScript enabled and choose **English**. The exercise uses synthetic data. No sign-in or hardware is needed. Predict which alert comes first. Keep the battery at 9% and change the reading age from 5 to 6 minutes.
 
-[Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v1) · [Try Fleet Monitor in your browser](https://app.vnrobo.com/en#fleet-sample)
+[Chart a local battery CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v2)
+
+Check AMR-01 on its own in Fleet Monitor. Compare 9% battery at [minute 5](https://app.vnrobo.com/en#fleet-sample/9/5) and [minute 6](https://app.vnrobo.com/en#fleet-sample/9/6). Which alert takes priority at each point?
 
 **Three robots work an 8-hour shift.** Each sends a heartbeat every 30 seconds, starting at the beginning of the shift and stopping just before it ends. Without retries, how many sends does the fleet schedule?
 

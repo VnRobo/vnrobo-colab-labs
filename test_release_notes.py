@@ -49,18 +49,25 @@ class ReleaseNotesTest(unittest.TestCase):
                     links = re.findall(r"\]\(([^)]+)\)", section)
                     contact = f"https://vnrobo.com{prefix}/contact"
                     if lab in ("fleet-triage", "fleet-battery", "fleet-battery-v2"):
-                        if lab == "fleet-battery":
+                        if lab in ("fleet-battery", "fleet-triage"):
                             self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v2")
                         if lab == "fleet-triage":
-                            self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v1")
-                            self.assertEqual(links[1:3], [
+                            self.assertEqual(links[2:4], [
                                 "https://app.vnrobo.com" + (prefix or "/") + "#pricing",
                                 f"https://colab.research.google.com/github/{REPO}/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift",
                             ])
-                            del links[1:3]
-                        self.assertEqual(links, ["https://app.vnrobo.com" + (prefix or "/") + "#fleet-sample",
-                                                 f"https://app.vnrobo.com{prefix}/onboarding/robot",
-                                                 contact + "?interest=fleet-quote#name"])
+                            del links[2:4]
+                        scenarios = {
+                            "fleet-triage": ("9/5", "9/6"),
+                            "fleet-battery": ("9/6", "9/0"),
+                            "fleet-battery-v2": ("9/6", "45/0"),
+                        }
+                        sample = "https://app.vnrobo.com" + (prefix or "/") + "#fleet-sample/"
+                        self.assertEqual(links, [
+                            *(sample + reading for reading in scenarios[lab]),
+                            f"https://app.vnrobo.com{prefix}/onboarding/robot",
+                            contact + "?interest=fleet-quote#name",
+                        ])
                         continue
                     self.assertEqual(links[-1], contact + "?interest=classes-projects#name")
                     if lab == "g1-class":
