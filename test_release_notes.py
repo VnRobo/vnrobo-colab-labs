@@ -83,6 +83,10 @@ class ReleaseNotesTest(unittest.TestCase):
                         self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview"])
                     elif lab in ("g1-sampling", "g1-sampling-v2"):
                         if lab == "g1-sampling-v2":
+                            for role in ("student", "teacher"):
+                                path = f"classroom/sampling-{role}-{language}.pdf"
+                                self.assertEqual(links.pop(0), f"https://raw.githubusercontent.com/{REPO}/main/{path}")
+                                self.assertTrue((ROOT / path).is_file())
                             self.assertEqual(links.pop(0), f"https://app.vnrobo.com{prefix}/lab-preview#height-task")
                         self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/g1-class-v1")
                         self.assertEqual(links[:-1], [f"https://app.vnrobo.com{prefix}/lab-preview#lab-preview-worksheet"])

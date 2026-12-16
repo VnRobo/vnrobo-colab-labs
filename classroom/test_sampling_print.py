@@ -31,7 +31,7 @@ class SamplingTest(unittest.TestCase):
                 f = HERE / f"sampling-{role}-{locale}.pdf"
                 with self.subTest(file=f.name):
                     self.assertEqual(readme.count(f"(classroom/{f.name})"), 1)
-                    link = f"https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/{f.name}"
+                    link = f"https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/{f.name}"
                     self.assertEqual(release.count(f"({link})"), 1)
                     info = subprocess.check_output(["pdfinfo", f], text=True)
                     self.assertRegex(info, r"(?m)^Pages:\s+1$")
