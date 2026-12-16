@@ -106,6 +106,10 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 [Ước tính số heartbeat trong một ca](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift) · [Plan heartbeat traffic for a shift](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
 
+**VI** · Bài tập chọn gói trên Colab so sánh 3 robot gửi mỗi 60 giây với mỗi 30 giây. Đặt giới hạn 3.000 lượt trong 8 giờ rồi bật `prefer_speed` để xem khi nào cần nâng gói.
+
+**EN** · Compare three robots reporting every 60 or 30 seconds in Colab. Set a budget of 3,000 sends over eight hours, then enable `prefer_speed` to see when a higher tier is needed.
+
 **VI** · [Ước tính ngay trên web](https://app.vnrobo.com/#pricing) không cần đăng nhập. Nhập 75 robot và mở phần ước tính theo ca. Trên Colab, thử tìm chu kỳ nhanh nhất cho ca 8 giờ với tối đa 40.000 lượt gửi. Nếu mỗi robot cần gửi ít nhất một lần trong 30 giây, bạn cần thêm bao nhiêu lượt?
 
 **EN** · [Estimate on the web](https://app.vnrobo.com/en#pricing) without signing in. Enter 75 robots and expand the shift estimate. In Colab, find the fastest reporting interval for an 8-hour shift capped at 40,000 sends. How many more sends do you need if each robot must report at least once every 30 seconds?

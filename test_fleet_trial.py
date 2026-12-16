@@ -111,12 +111,66 @@ class FleetTrialTests(unittest.TestCase):
                 for line in lines[-2:]:
                     self.assertIn(total, line)
 
+    def test_lowest_tier_then_fastest_eligible_interval(self):
+        scope = {}
+        with patch("builtins.print"):
+            exec(self.shift, scope)
+        for count in (1, 3, 4, 25, 26, 100, 101):
+            for gap in (5, 14, 15, 29, 30, 59, 60, 119, 120):
+                for budget in (0, 1000, 3000, 40000, 1000000):
+                    rows, _ = scope["compare_intervals"](count, 8, budget, gap)
+                    result = scope["lowest_tier"](count, list(reversed(rows)), gap)
+                    eligible = [s for s in (5, 15, 30, 60, 120)
+                                if s <= gap and budget * s >= 28800 * count]
+                    if not eligible:
+                        self.assertIsNone(result)
+                        continue
+                    if count <= 3 and gap >= 60:
+                        tier, minimum = "Free", 60
+                    elif count <= 25 and gap >= 15:
+                        tier, minimum = "Pro", 15
+                    elif count <= 100:
+                        tier, minimum = "Business", 5
+                    else:
+                        tier, minimum = "Tùy chỉnh / Custom", 5
+                    self.assertEqual(result[0], min(s for s in eligible if s >= minimum))
+                    self.assertEqual(scope["tier_name"](count, result[0]), tier)
+
+    def test_preference_changes_draft_and_free_has_no_quote(self):
+        scope = {}
+        for count, speed, selected in [
+            (3, True, "30 s · 2,880 · Pro"), (3, False, "60 s · 1,440 · Free"),
+            (4, True, "5 s · 23,040 · Business"), (4, False, "15 s · 7,680 · Pro"),
+        ]:
+            budget = 3000 if count == 3 else 40000
+            code = self.shift.replace("robot_count = 75", f"robot_count = {count}").replace(
+                "send_limit = 40000", f"send_limit = {budget}").replace(
+                "prefer_speed = False", f"prefer_speed = {speed}")
+            with patch("builtins.print") as output, patch("socket.socket") as network:
+                exec(code, scope)
+                network.assert_not_called()
+            lines = [call.args[0] for call in output.call_args_list if call.args]
+            self.assertIn("Đang chọn / Selected: " + selected, lines)
+            quotes = [line for line in lines if line.startswith(("Xin báo giá", "Please quote"))]
+            if selected.endswith("Free"):
+                self.assertFalse(quotes)
+                self.assertIn("Set up one test robot", lines[-1])
+            else:
+                self.assertEqual(len(quotes), 2)
+                self.assertIn(selected.split()[0] + " seconds", quotes[-1])
+                self.assertTrue(all(selected.split()[3] in line for line in quotes))
+        with patch("builtins.print"):
+            exec(self.shift.replace("send_limit = 40000", "send_limit = 0"), scope)
+        self.assertIsNone(scope["plan"])
+        self.assertIsNone(scope["interval"])
+
     def test_shift_handoff(self):
         cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
         text = {c["id"]: "".join(c["source"]) for c in cells}
         for prefix in ("", "/en"):
             url = f"(https://app.vnrobo.com{prefix}{'' if prefix else '/'}#pricing)"
             self.assertIn(url, text["fleet-shift-result"])
+            self.assertIn(f"(https://app.vnrobo.com{prefix}/onboarding/robot)", text["fleet-shift-result"])
             self.assertIn(url, Path(__file__).with_name("README.md").read_text())
             self.assertIn(f"(https://vnrobo.com{prefix}/contact?interest=fleet-quote#name)", text["fleet-shift-result"])
             self.assertIn(f"(https://app.vnrobo.com{prefix}/onboarding/robot)", text["fleet-connect"])
