@@ -174,13 +174,30 @@ class FleetTrialTests(unittest.TestCase):
                 for max_gap in (5, 30, 59, 60, 120):
                     bound = limit(max_gap, missed, delay)
                     for period in (5, 15, 30, 60, 120):
-                        scheduled = range(period, period * (missed + 2), period)
-                        next_receipt = scheduled[missed] + delay
+                        scheduled = list(range(period, period * (missed + 4), period))
+                        arrivals = scheduled[missed:]
+                        arrivals[0] += delay
+                        next_receipt = sorted(arrivals)[0]
+                        self.assertEqual(scope["arrival_gap"](period, missed, delay), next_receipt)
                         self.assertEqual(period <= bound, period <= max_gap and next_receipt <= 300)
         for args in [(121, 0, 0), (120, False, 1), (60, -1, 0), (60, 11, 0),
                      (60, 4, 0.5), (60, 4, 61), (60, 4, -1), (60, 4, True)]:
             with self.assertRaises(ValueError):
                 limit(*args)
+
+    def test_later_report_can_arrive_first_without_extra_sends(self):
+        code = self.shift.replace("robot_count = 75", "robot_count = 3").replace(
+            "send_limit = 40000", "send_limit = 3000").replace("missed_reports = 0", "missed_reports = 8")
+        for delay in (29, 30, 31, 60):
+            scope = {}
+            with patch("builtins.print") as output:
+                exec(code.replace("extra_delay_s = 0", f"extra_delay_s = {delay}"), scope)
+            text = " ".join(str(call.args[0]) for call in output.call_args_list if call.args)
+            self.assertEqual((scope["plan"], scope["interval"], scope["volume"]), ("Pro", 30, 2880))
+            self.assertEqual(scope["headroom"], int(delay == 29))
+            self.assertEqual("following send arrives first at 300 s" in text, delay > 30)
+            self.assertIn("Please quote", text)
+            self.assertNotIn("Extra sends needed", text)
 
     def test_one_second_changes_tier_or_withholds_the_quote(self):
         scenario = self.shift.replace("robot_count = 75", "robot_count = 3").replace(
