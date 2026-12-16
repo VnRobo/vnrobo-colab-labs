@@ -129,6 +129,10 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 [Ước tính số heartbeat trong một ca](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift) · [Plan heartbeat traffic for a shift](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift)
 
+**VI** · Nếu mất 4 heartbeat liên tiếp, chu kỳ 60 giây khiến hai lần nhận cách nhau đúng 300 giây. Trong ô tính theo ca, chọn `missed_reports = 4` rồi tăng `extra_delay_s` từ 0 lên 1. So sánh số lượt cần thêm để tránh vượt ngưỡng ngoại tuyến.
+
+**EN** · Four consecutive lost heartbeats at a 60-second interval put arrivals exactly 300 seconds apart. In the shift planner set `missed_reports = 4`, then raise `extra_delay_s` from 0 to 1. Compare how many more sends it takes to stay within the timeout.
+
 **VI** · Bài tập chọn gói trên Colab so sánh 3 robot gửi mỗi 60 giây với mỗi 30 giây. Đặt giới hạn 3.000 lượt trong 8 giờ rồi bật `prefer_speed` để xem khi nào cần nâng gói.
 
 **EN** · Compare three robots reporting every 60 or 30 seconds in Colab. Set a budget of 3,000 sends over eight hours, then enable `prefer_speed` to see when a higher tier is needed.

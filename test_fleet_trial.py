@@ -164,6 +164,48 @@ class FleetTrialTests(unittest.TestCase):
         self.assertIsNone(scope["plan"])
         self.assertIsNone(scope["interval"])
 
+    def test_shift_arrival_deadline_includes_the_next_send(self):
+        scope = {}
+        with patch("builtins.print"):
+            exec(self.shift, scope)
+        limit = scope["interval_limit"]
+        for missed in range(11):
+            for delay in range(61):
+                for max_gap in (5, 30, 59, 60, 120):
+                    bound = limit(max_gap, missed, delay)
+                    for period in (5, 15, 30, 60, 120):
+                        scheduled = range(period, period * (missed + 2), period)
+                        next_receipt = scheduled[missed] + delay
+                        self.assertEqual(period <= bound, period <= max_gap and next_receipt <= 300)
+        for args in [(121, 0, 0), (120, False, 1), (60, -1, 0), (60, 11, 0),
+                     (60, 4, 0.5), (60, 4, 61), (60, 4, -1), (60, 4, True)]:
+            with self.assertRaises(ValueError):
+                limit(*args)
+
+    def test_one_second_changes_tier_or_withholds_the_quote(self):
+        scenario = self.shift.replace("robot_count = 75", "robot_count = 3").replace(
+            "missed_reports = 0", "missed_reports = 4")
+        for delay, budget, plan in [(0, 3000, "Free"), (1, 3000, "Pro"), (1, 2880, "Pro"), (1, 2879, None)]:
+            code = scenario.replace("send_limit = 40000", f"send_limit = {budget}").replace(
+                "extra_delay_s = 0", f"extra_delay_s = {delay}")
+            scope = {}
+            with patch("builtins.print") as output, patch("socket.socket") as network:
+                exec(code, scope)
+                network.assert_not_called()
+            lines = [call.args[0] for call in output.call_args_list if call.args]
+            self.assertEqual(scope["plan"], plan)
+            self.assertEqual(any("no margin" in line for line in lines), delay == 0)
+            quotes = [line for line in lines if line.startswith(("Xin báo giá", "Please quote"))]
+            if plan == "Pro":
+                self.assertEqual(scope["interval"], 30)
+                self.assertEqual(len(quotes), 2)
+                self.assertIn("mất 4 lượt liên tiếp", quotes[0])
+                self.assertIn("extra delay of 1 s", quotes[1])
+            else:
+                self.assertFalse(quotes)
+            if not plan:
+                self.assertIn("Extra sends needed: 1", lines[-1])
+
     def test_shift_handoff(self):
         cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
         text = {c["id"]: "".join(c["source"]) for c in cells}
