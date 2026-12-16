@@ -15,9 +15,10 @@ h2{font-size:1.16rem;margin:.3rem 0}
 section{padding:1rem;background:white;border-radius:1rem;margin:.9rem 0;border:1px solid hsl(195 22% 85%)}
 p{margin:.55rem 0}
 a{color:hsl(202 90% 30%);text-underline-offset:.16em}
-button,input{font:inherit;border-radius:.45rem;padding:.55rem .8rem}
+button,input,textarea{font:inherit;border-radius:.45rem;padding:.55rem .8rem}
 button{cursor:pointer;background:hsl(178 85% 21%);color:white;border:0;font-weight:600}
 button:disabled{opacity:.55}
+textarea{resize:vertical;min-height:10rem;width:100%;border:1px solid currentColor;background:transparent;color:inherit}
 input{display:block;width:100%;margin-top:.3rem;border:1px solid hsl(200 20% 49%);color:inherit}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem}
 li{margin:.45rem 0}
@@ -79,9 +80,16 @@ a{color:inherit;text-decoration:none}
 </div>
 <b id="address"></b>
 </section>
-<nav><button id="print" disabled></button><a id="preview"></a><a id="contact"></a></nav>
-<p class="online" lang="vi">Liên kết cần mạng. Nếu cần hướng dẫn giảng viên, mở trang liên hệ và chọn “Buổi học G1”. Giữ bài làm và thông tin học viên tại trường.</p>
-<p class="online" lang="en">Links require internet access. For an instructor guide, open the contact page and select the G1 class template. Keep student details and work at your school.</p>
+<nav><button id="print" disabled></button><a id="preview"></a></nav>
+<section class="online" id="support" hidden>
+<h2 id="request"><span lang="vi">Xin hướng dẫn cho giảng viên</span><span lang="en">Request the instructor guide</span></h2>
+<p lang="vi">Liên kết cần mạng. Sao chép bản nháp, mở trang liên hệ rồi dán vào ô tin nhắn. Không tự gửi dữ liệu lớp. Không cần tên học viên.</p>
+<p lang="en">Links require internet access. Copy the draft, open the contact page and paste it into the message field. No class data is sent automatically. Leave out student names.</p>
+<textarea readonly id="draft" aria-labelledby="request"></textarea>
+<p id="status" role="status"></p>
+<nav><button id="copy"><span lang="vi">Sao chép yêu cầu</span><span lang="en">Copy request</span></button>
+<a id="contact" target="_blank" rel="noopener noreferrer"></a></nav>
+</section>
 </main>
 <script>
 const byId = id => document.getElementById(id)
@@ -102,7 +110,8 @@ function render() {
   const [vi,en,devices] = values.map(Number)
   const total = vi+en
   const valid = values.every(v => /^[0-9]{1,3}$/.test(v)) && total >= 1 && total <= 999
-  byId('plan').hidden = byId('print').disabled = !valid
+  byId('draft').value = byId('status').textContent = ''
+  byId('support').hidden = byId('plan').hidden = byId('print').disabled = !valid
   byId('error').textContent = valid ? '' : tr('Điền cả ba ô bằng số nguyên từ 0 đến 999. Tổng số học viên phải từ 1 đến 999.','Use whole numbers from 0 to 999 in all three fields. Enter 1 to 999 learners in total.')
   if (!valid) return
   const pairs = Math.floor(total/2)
@@ -115,12 +124,33 @@ function render() {
   byId('allocation').textContent = tr(
     'Số nhóm dùng máy ngay từ đầu là '+online+'. Số nhóm bắt đầu bằng thẻ là '+(groups-online)+'.',
     'Groups starting with a device × '+online+' · Groups starting with a card × '+(groups-online))
+  const setup = devices === 0
+    ? tr('Lớp dùng hoàn toàn bằng giấy.', 'We will work entirely on paper.')
+    : tr('Số máy có mạng là '+devices+'. Số nhóm cần thẻ ngay từ đầu là '+(groups-online)+'.',
+         'Connected devices: '+devices+'. Groups starting with cards: '+(groups-online)+'.')
+  byId('draft').value = tr(
+    'Tôi muốn tổ chức bài thực hành G1 20 phút về chiều cao thân robot cho '+total+' học viên. Lớp cần '+vi+' phiếu tiếng Việt và '+en+' phiếu tiếng Anh. '+setup+' VnRobo có thể gửi hướng dẫn cho giảng viên và báo chi phí nếu cần hỗ trợ tổ chức không?',
+    'I plan to teach the 20-minute G1 base height activity. Learners: '+total+'. Vietnamese sheets: '+vi+'. English sheets: '+en+'. '+setup+' Could you share the instructor guide and quote the cost of facilitation if needed?')
   byId('nv').textContent = vi
   byId('ne').textContent = en
   byId('pages').textContent = pages
 }
 for (const field of fields) field.addEventListener('input',render)
 byId('language').onclick = () => { english = !english; render() }
+byId('copy').onclick = async () => {
+  const draft = byId('draft')
+  const text = draft.value
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    if (draft.value === text) byId('status').textContent = tr('Đã sao chép.','Copied.')
+  } catch {
+    if (draft.value !== text) return
+    draft.focus()
+    draft.select()
+    byId('status').textContent = tr('Đã chọn bản nháp. Dùng lệnh sao chép của thiết bị.', 'Draft selected. Use your device’s copy command.')
+  }
+}
 byId('print').onclick = () => window.print()
 render()
 </script>

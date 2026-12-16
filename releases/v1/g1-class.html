@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>G1 · Kế hoạch lớp học / Class plan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:hsl(194 32% 96%);color:hsl(208 54% 17%);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:clamp(.8rem,4vw,2rem)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+h1{font-size:clamp(1.55rem,5vw,2.2rem);line-height:1.15;margin:.9rem 0}
+h2{font-size:1.16rem;margin:.3rem 0}
+section{padding:1rem;background:white;border-radius:1rem;margin:.9rem 0;border:1px solid hsl(195 22% 85%)}
+p{margin:.55rem 0}
+a{color:hsl(202 90% 30%);text-underline-offset:.16em}
+button,input{font:inherit;border-radius:.45rem;padding:.55rem .8rem}
+button{cursor:pointer;background:hsl(178 85% 21%);color:white;border:0;font-weight:600}
+button:disabled{opacity:.55}
+input{display:block;width:100%;margin-top:.3rem;border:1px solid hsl(200 20% 49%);color:inherit}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem}
+li{margin:.45rem 0}
+ul{padding-left:1.2rem}
+#summary{color:hsl(182 92% 21%);font-weight:700}
+#error{color:hsl(0 78% 33%)}
+:root[lang=vi] [lang=en],:root[lang=en] [lang=vi],[hidden]{display:none}
+@page{size:A4;margin:16mm}
+@media print{
+body{background:white;font-size:11pt}
+main{padding:0}
+section{padding:.6rem}
+nav,button,.edit,.online{display:none}
+h1{font-size:18pt}
+a{color:inherit;text-decoration:none}
+}
+</style>
+<main>
+<header><b>VnRobo · G1</b><button id="language">English</button></header>
+<h1><span lang="vi">Chuẩn bị buổi thực hành 20 phút</span><span lang="en">Plan a 20-minute G1 class</span></h1>
+<noscript>Bật JavaScript trong trình duyệt. / Open in a browser with JavaScript enabled.</noscript>
+<p lang="vi">Đọc chiều cao thân robot ở hai mốc mô phỏng. Mỗi người điền một phiếu. Có thể dùng chung máy hoặc thẻ theo cặp.</p>
+<p lang="en">Read the robot’s base height at two simulation checkpoints. Each learner fills in one sheet. Pairs can share a device or a data card.</p>
+<section class="edit">
+<h2><span lang="vi">Lớp của bạn</span><span lang="en">Your class</span></h2>
+<p lang="vi">Thay số mẫu bên dưới. Tệp tính trên máy, không lưu hay gửi số liệu.</p>
+<p lang="en">Replace the example counts below. This file works locally without saving or sending your numbers.</p>
+<div class="cols">
+<label><span lang="vi">Học viên dùng phiếu Việt</span><span lang="en">Vietnamese sheets</span><input id="vi" value="12" inputmode="numeric" autocomplete="off"></label>
+<label><span lang="vi">Học viên dùng phiếu Anh</span><span lang="en">English sheets</span><input id="en" value="5" inputmode="numeric" autocomplete="off"></label>
+<label><span lang="vi">Máy mở được Preview</span><span lang="en">Devices with Preview</span><input id="devices" value="6" inputmode="numeric" autocomplete="off"></label>
+</div>
+</section>
+<div aria-live="polite" aria-atomic="true">
+<p id="error"></p>
+<section id="plan" hidden>
+<h2><span lang="vi">Chia nhóm và in A4</span><span lang="en">Groups and A4 copies</span></h2>
+<p id="summary"></p><p id="allocation"></p>
+<ul>
+<li><a href="https://app.vnrobo.com/worksheets/g1/phieu-hoc-vien-vi.pdf"><span lang="vi">Phiếu tiếng Việt</span><span lang="en">Vietnamese worksheet</span></a> × <b id="nv"></b></li>
+<li><a href="https://app.vnrobo.com/worksheets/g1/student-worksheet-en.pdf"><span lang="vi">Phiếu tiếng Anh</span><span lang="en">English worksheet</span></a> × <b id="ne"></b></li>
+<li><a href="https://app.vnrobo.com/worksheets/g1/du-lieu-g1-vi-en.pdf"><span lang="vi">Trang thẻ song ngữ</span><span lang="en">Bilingual card page</span></a> × <b id="pages"></b></li>
+</ul>
+<p lang="vi">Tải PDF khi có mạng. Cắt mỗi trang thẻ thành 3 thẻ. Số bản trên đủ cho mỗi nhóm một thẻ nếu cả lớp mất mạng.</p>
+<p lang="en">Download the PDFs while online. Cut each card page into 3 cards. This covers every group if the whole class loses access.</p>
+</section>
+</div>
+<section>
+<h2><span lang="vi">Lịch dạy</span><span lang="en">Class schedule</span></h2>
+<div lang="vi">
+<p><b>0–3′</b> · Mở hai mốc trên G1 Preview. Phát thẻ ngay cho nhóm thiếu máy. Đánh dấu nguồn dữ liệu trên phiếu.</p>
+<p><b>3–13′</b> · Mỗi người ghi chiều cao theo lệnh và đo được, tính sai lệch rồi so sánh với bạn. Thử thanh trượt sau khi tính.</p>
+<p><b>13–20′</b> · Chữa bài. Hai mốc có đủ để kết luận robot ổn định suốt lượt chạy? Cần đo thêm gì?</p>
+</div>
+<div lang="en">
+<p><b>0–3′</b> · Open both G1 Preview checkpoints. Give cards immediately to groups without a device. Mark the data source on each sheet.</p>
+<p><b>3–13′</b> · Record commanded and measured heights, calculate the differences and compare with a partner. Try the slider after calculating.</p>
+<p><b>13–20′</b> · Discuss the results. Can two checkpoints establish stability throughout the run? What else would you measure?</p>
+</div>
+<b id="address"></b>
+</section>
+<nav><button id="print" disabled></button><a id="preview"></a><a id="contact"></a></nav>
+<p class="online" lang="vi">Liên kết cần mạng. Nếu cần hướng dẫn giảng viên, mở trang liên hệ và chọn “Buổi học G1”. Giữ bài làm và thông tin học viên tại trường.</p>
+<p class="online" lang="en">Links require internet access. For an instructor guide, open the contact page and select the G1 class template. Keep student details and work at your school.</p>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+let english = navigator.language.toLowerCase().startsWith('en')
+const tr = (vi,en) => english ? en : vi
+const fields = ['vi','en','devices'].map(byId)
+function render() {
+  document.documentElement.lang = tr('vi','en')
+  byId('language').textContent = tr('English','Tiếng Việt')
+  byId('print').textContent = tr('In kế hoạch','Print plan')
+  const prefix = tr('','/en')
+  byId('preview').href = 'https://app.vnrobo.com'+prefix+'/lab-preview'
+  byId('address').textContent = byId('preview').href
+  byId('preview').textContent = tr('Mở G1 Preview','Open G1 Preview')
+  byId('contact').href = 'https://vnrobo.com'+prefix+'/contact?interest=classes-projects#name'
+  byId('contact').textContent = tr('Trao đổi về lớp học','Discuss a class')
+  const values = fields.map(field => field.value.trim())
+  const [vi,en,devices] = values.map(Number)
+  const total = vi+en
+  const valid = values.every(v => /^[0-9]{1,3}$/.test(v)) && total >= 1 && total <= 999
+  byId('plan').hidden = byId('print').disabled = !valid
+  byId('error').textContent = valid ? '' : tr('Điền cả ba ô bằng số nguyên từ 0 đến 999. Tổng số học viên phải từ 1 đến 999.','Use whole numbers from 0 to 999 in all three fields. Enter 1 to 999 learners in total.')
+  if (!valid) return
+  const pairs = Math.floor(total/2)
+  const groups = Math.ceil(total/2)
+  const online = Math.min(groups,devices)
+  const pages = Math.ceil(groups/3)
+  byId('summary').textContent = tr(
+    total+' học viên · '+pairs+' cặp'+(total%2 ? ' và 1 người làm riêng' : '')+' · '+(total+pages)+' tờ A4',
+    'Learners × '+total+' · Pairs × '+pairs+(total%2 ? ' · Solo × 1' : '')+' · A4 sheets × '+(total+pages))
+  byId('allocation').textContent = tr(
+    'Số nhóm dùng máy ngay từ đầu là '+online+'. Số nhóm bắt đầu bằng thẻ là '+(groups-online)+'.',
+    'Groups starting with a device × '+online+' · Groups starting with a card × '+(groups-online))
+  byId('nv').textContent = vi
+  byId('ne').textContent = en
+  byId('pages').textContent = pages
+}
+for (const field of fields) field.addEventListener('input',render)
+byId('language').onclick = () => { english = !english; render() }
+byId('print').onclick = () => window.print()
+render()
+</script>
+</html>

@@ -31,7 +31,7 @@ class ReleaseNotesTest(unittest.TestCase):
                 tag = lab if lab.endswith("-v2") else lab + "-v1"
                 page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
                 filename = lab.removesuffix("-v2") + ".html"
-                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling") else ROOT
+                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling", "g1-class") else ROOT
                 digest = hashlib.sha256((folder / filename).read_bytes()).hexdigest()
                 self.assertIn(f"SHA-256 `{digest}`", page)
                 self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
