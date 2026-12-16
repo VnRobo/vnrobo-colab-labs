@@ -21,6 +21,15 @@ class ReleaseNotesTest(unittest.TestCase):
                 self.assertEqual(re.findall(r"\((https://github.com/[^)]+/releases/download/[^)]+)\)", page),
                                  [f"https://github.com/{REPO}/releases/download/{tag}/{filename}"])
 
+    def test_g1_entry_points(self):
+        releases = f"https://github.com/{REPO}/releases"
+        for name in ("README.md", "g1_sampling.ipynb"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(f"]({releases}/download/g1-sampling-v2/g1-sampling.html)", source)
+            self.assertNotIn("/download/g1-sampling-v1/", source)
+        legacy = (ROOT / "releases/g1-sampling-v1.md").read_text(encoding="utf-8")
+        self.assertIn(f"]({releases}/tag/g1-sampling-v2)", legacy.splitlines()[0])
+
     def test_fleet_setup_and_quote(self):
         fleet = (ROOT / "README.md").read_text(encoding="utf-8").split("## Fleet Monitor · CPU")[1]
         for prefix in ("", "/en"):

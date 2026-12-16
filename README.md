@@ -73,7 +73,13 @@ Use G1 Preview or printed cards when devices are scarce. Download the PDFs befor
 
 [Open the sampling experiment in Colab · Mở bài lấy mẫu trong Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_sampling.ipynb) · [Download for Jupyter · Tải cho Jupyter](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/g1_sampling.ipynb)
 
-[Tải bài thực hành ngoại tuyến · Download the offline lab](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v1/g1-sampling.html)
+[Tải hai bài G1 ngoại tuyến · Download both offline G1 exercises](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v2/g1-sampling.html)
+
+**Thử thêm 1 ms · One more millisecond**
+
+Ở bài 02, giữ mẫu trước ở chế độ đứng. Dự đoán xem có thể tính chiều cao đế robot ở giây thứ 10 khi mẫu mới trễ 150 ms hay không. Bấm **+1 ms** và thử lại. Điều gì thay đổi khi mẫu trước bị thiếu?
+
+In exercise 02, keep the previous sample at Standing. Predict whether you can report base height at ten seconds if the new sample arrives 150 ms late. Press **+1 ms** and try again. What changes if the previous reading is missing?
 
 **VI** · Không dùng Colab? Tải tệp HTML rồi mở bằng trình duyệt có JavaScript. Bạn có thể ngắt mạng sau khi tải. Nếu điện thoại chỉ hiện bản xem trước, hãy mở tệp bằng trình duyệt trên máy tính.
 
