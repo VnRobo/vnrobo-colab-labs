@@ -1,5 +1,11 @@
 [**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v2/g1-sampling.html) · `g1-sampling.html`
 
+**ZIP · 15 phút / 15 minutes** · [Học viên / Student](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-student.zip) · [Giáo viên có đáp án / Teacher with keys](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-teacher.zip)
+
+Giải nén trước khi mở bài. Chỉ chia sẻ thư mục `student` với học viên. Trong đó có bài HTML và phiếu PDF tiếng Việt, tiếng Anh.
+
+Extract before opening. Share only the `student` folder with learners. It contains the HTML lab and both Vietnamese and English worksheets.
+
 ### Tiếng Việt
 
 Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Thay đổi khoảng lấy mẫu. Khi nào cảm biến bỏ lỡ độ lệch 20 mm?
