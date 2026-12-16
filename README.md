@@ -1,6 +1,12 @@
 # VnRobo · G1 Control Lab
 
-[Open in Google Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Download notebook](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb) · [Tiếng Việt](#tiếng-việt)
+**[Thử G1 trong 30 giây](https://app.vnrobo.com/lab-preview#height-task)** · Không cần tài khoản hay GPU. Đặt dung sai ở 30 mm rồi giảm từng 1 mm. Mức nhỏ nhất nào vẫn đạt ở cả hai tư thế trong lượt chạy đã ghi?
+
+**[Try G1 in 30 seconds](https://app.vnrobo.com/en/lab-preview#height-task)** · No account or GPU needed. Set the tolerance to 30 mm, then lower it by 1 mm at a time. What is the smallest value that works for both recorded poses?
+
+- **Lớp học · Classroom** — [G1 · 20 phút / 20 min](#lớp-g1-trong-20-phút--20-minute-g1-class) · [Walk to Grasp · 15 phút / 15 min](#dạy-trong-15-phút--15-minute-classroom-activity)
+- **Fleet Monitor** — [Thử gửi heartbeat trên CPU · Try heartbeats on CPU](#fleet-monitor--cpu)
+- **Huấn luyện · Training** — [Hướng dẫn GPU](#tiếng-việt) · [GPU setup](#try-g1-first) · [Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/g1_locomotion_training.ipynb) · [Tải notebook / Download](https://app.vnrobo.com/notebooks/g1_locomotion_training.ipynb)
 
 ## Walk to Grasp · Chấm sáu lượt đặt hộp
 
