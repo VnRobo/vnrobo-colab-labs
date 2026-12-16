@@ -23,6 +23,7 @@ class SamplingTest(unittest.TestCase):
 
     def test_sheets(self):
         readme = (HERE.parent / "README.md").read_text()
+        release = (HERE.parent / "releases/g1-sampling-v2.md").read_text()
         lab = (HERE.parent / "g1-sampling.html").read_text()
         self.assertIn("[0,10,20,10,0,-10,-20,-10]", lab)
         for locale, prefix in (("vi", ""), ("en", "/en")):
@@ -30,6 +31,8 @@ class SamplingTest(unittest.TestCase):
                 f = HERE / f"sampling-{role}-{locale}.pdf"
                 with self.subTest(file=f.name):
                     self.assertEqual(readme.count(f"(classroom/{f.name})"), 1)
+                    link = f"https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/{f.name}"
+                    self.assertEqual(release.count(f"({link})"), 1)
                     info = subprocess.check_output(["pdfinfo", f], text=True)
                     self.assertRegex(info, r"(?m)^Pages:\s+1$")
                     self.assertRegex(info, r"(?m)^Page size:.*\(A4\)$")

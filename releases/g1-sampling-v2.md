@@ -4,6 +4,8 @@
 
 Mở tệp đã tải bằng trình duyệt có JavaScript. Bài dùng dữ liệu giả lập, không cần tài khoản hay phần cứng. Thay đổi khoảng lấy mẫu. Khi nào cảm biến bỏ lỡ độ lệch 20 mm?
 
+[Phiếu lấy mẫu G1 (15 phút, không cần máy)](https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/sampling-student-vi.pdf) · [Đáp án cho giáo viên](https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/sampling-teacher-vi.pdf)
+
 **Thử thêm 1 ms.** Ở bài 02, giữ mẫu trước là Đứng và chọn độ trễ 150 ms. Dự đoán kết quả ở giây thứ 10, rồi bấm **+1 ms** và dự đoán lần nữa. Vì sao hai kết quả khác nhau?
 
 [Thử chọn dung sai G1 trực tuyến](https://app.vnrobo.com/lab-preview#height-task)
@@ -17,6 +19,8 @@ Bạn có thể ngắt mạng sau khi lưu tệp. Nếu điện thoại chỉ hi
 ### English
 
 Open the saved file in a browser with JavaScript enabled and choose **English**. The exercise uses synthetic data. No sign-in or hardware is needed. Change the sampling interval. When does the sensor miss a 20 mm deviation?
+
+[G1 sampling sheet (15 min, no device needed)](https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/sampling-student-en.pdf) · [Teacher key](https://github.com/VnRobo/vnrobo-colab-labs/blob/main/classroom/sampling-teacher-en.pdf)
 
 **Try one extra millisecond.** In exercise 02, keep the previous sample at Standing and set the delay to 150 ms. Predict the result at ten seconds, press **+1 ms** and predict again. Why did the result change?
 
