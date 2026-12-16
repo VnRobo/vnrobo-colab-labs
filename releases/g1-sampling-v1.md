@@ -1,4 +1,6 @@
-[**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v1/g1-sampling.html) · `g1-sampling.html`
+[**Bản v2 có thêm bài ở giây thứ 10 · Get v2 with the ten-second exercise**](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-sampling-v2)
+
+[**Tải bản gốc v1 · Download the original v1**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v1/g1-sampling.html) · `g1-sampling.html`
 
 ### Tiếng Việt
 
