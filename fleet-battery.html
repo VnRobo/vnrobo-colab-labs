@@ -53,6 +53,14 @@ input{accent-color:#075d59;width:18px;height:18px}
 #alert:empty{display:none}
 footer a{display:inline-block;padding:8px 0;margin-right:18px}
 @media(max-width:520px){main{padding:12px}section{padding:12px}#stats{gap:5px}#stats div{padding:8px 6px;font-size:12px}header span{display:none}td,th{padding:6px 4px}#stats strong{font-size:22px}}
+#replay{margin:18px 0;padding:16px;border:1px solid #b9cbd9;border-radius:12px}
+#replay label{display:block;font-weight:600}
+#reading{font:inherit;padding:8px;border-radius:8px;background:white;color:inherit}
+#age{width:100%;margin:0;min-height:40px;accent-color:#12486c}
+#result{padding:12px;border-radius:10px;margin-top:12px}
+#replay p{font-size:14px}
+#replay .row{gap:6px}
+#replay button{padding:8px;font-size:15px}
 </style>
 <main>
 <header><div><b>VnRobo</b> <span> / Fleet Monitor</span></div><button id="lang">English</button></header>
@@ -72,6 +80,16 @@ footer a{display:inline-block;padding:8px 0;margin-right:18px}
 <section id="panel">
 <div class="row"><h2 id="heading"></h2><span id="source" role="status"></span></div>
 <div id="stats"></div>
+<div id="replay">
+<div class="row"><h2 id="replayTitle"></h2><label><span id="which"></span> <select id="reading"></select></label></div>
+<p id="assumption"></p>
+<label for="age" id="ageLabel"></label>
+<input id="age" type="range" min="0" max="600" value="0">
+<div class="row">
+<button id="fresh"></button><button id="limit"></button><button id="late"></button>
+</div>
+<div id="result" role="status" aria-atomic="true"></div>
+</div>
 <div id="episodeBox">
 <h2 id="summary" role="status"></h2>
 <p id="explanation"></p>
@@ -162,10 +180,44 @@ function showEpisodes() {
   el('episodeList').hidden=count===0;
   el('episodeList').scrollTop=0;
 }
+function replay() {
+  const charge=values[el('reading').selectedIndex];
+  const seconds=Number(el('age').value);
+  const duration=Math.floor(seconds/60)+t(' phút ',' min ')+seconds%60+t(' giây',' sec');
+  el('ageLabel').textContent=t('Lần gửi cuối cách đây ','Last report received ')+duration+t('',' ago');
+  el('age').setAttribute('aria-valuetext',duration);
+  const result=el('result');
+  const stale=seconds>300;
+  result.className=stale?'warning':severity(charge);
+  result.replaceChildren();
+  if (stale) {
+    add(result,'strong',t('Mất tín hiệu · Kiểm tra kết nối','No heartbeat · Check the connection'));
+    add(result,'div',t('Lần cuối ghi nhận ','Last reported charge was ')+charge+
+      t('%. Chưa biết mức pin hiện tại.','%. Current charge is unknown.'));
+  } else {
+    add(result,'strong',label(severity(charge))+' · '+charge+'%');
+    add(result,'div',t('Tín hiệu vẫn trong giới hạn 5 phút.','Heartbeat within the five-minute window.'));
+  }
+}
+function resetReplay() {
+  el('reading').replaceChildren();
+  if (!failure) values.forEach((v,i)=>add(el('reading'),'option',(i+1)+' · '+v+'%'));
+  el('reading').selectedIndex=failure?-1:values===sample?values.indexOf(9):values.length-1;
+  el('age').value=0;
+  el('result').replaceChildren();
+}
+el('reading').onchange=el('age').oninput=replay;
+for (const [id,seconds] of [['fresh',0],['limit',300],['late',301]]) {
+  el(id).onclick=()=>{ el('age').value=seconds; replay(); };
+}
 function render() {
   const text = {
     lang:t('English','Tiếng Việt'),
     title:t('Mức pin nào cần chú ý?','Which battery readings need attention?'),
+    replayTitle:t('Thử khi robot ngừng gửi','Simulate a missed heartbeat'),
+    which:t('Lần đo','Reading'), fresh:t('Vừa gửi','Just now'), limit:'5:00', late:'5:01',
+    assumption:t('Giả sử robot báo trực tuyến ở lần đo đã chọn rồi ngừng gửi. CSV không có thời gian. Thử 5:00 và 5:01 để so sánh. Lịch sử bên dưới giữ nguyên.',
+      'Assume the robot reported online at the selected reading and then went silent. The CSV has no timestamps. Compare 5:00 with 5:01. History below stays unchanged.'),
     intro:t('Xem dữ liệu mẫu hoặc chọn CSV của bạn. Tệp chỉ được đọc trên máy, không cần tài khoản.','Explore the sample or choose your own CSV. The file stays on this device. No account required.'),
     pick:t('Chọn tệp CSV','Choose CSV'),reset:t('Dùng mẫu','Use sample'),
     explanation:t('Các lần đo liên tiếp dưới 20% tính là một đợt. Cột cuối ghi lần đo đầu tiên trở lại mức 20% trở lên.',
@@ -203,6 +255,7 @@ function render() {
     const tile=add(el('stats'),'div',label(key),key);
     add(tile,'strong',values.filter(v=>severity(v)===key).length);
   }
+  replay();
   showEpisodes();
   graph();
   rows();
@@ -235,13 +288,15 @@ el('file').onchange=async event=>{
   if(current!==request) return;
   values=next;
   failure=error;
+  resetReplay();
   el('filter').checked=false;
   render();
 };
-el('reset').onclick=()=>{ request++; values=sample; failure=''; el('filter').checked=false; render(); };
+el('reset').onclick=()=>{ request++; values=sample; failure=''; resetReplay(); el('filter').checked=false; render(); };
 el('filter').onchange=rows;
 el('lang').onclick=()=>{ en=!en; render(); };
 window.onresize=()=>{ if(!failure) graph(); };
+resetReplay();
 render();
 </script>
 </html>
