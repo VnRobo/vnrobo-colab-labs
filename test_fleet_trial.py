@@ -255,7 +255,7 @@ class FleetTrialTests(unittest.TestCase):
     def test_connect_from_own_terminal(self):
         cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
         text = {c["id"]: "".join(c["source"]) for c in cells}
-        self.assertEqual(text["fleet-chart"].count("/releases/tag/fleet-battery-v2)"), 2)
+        self.assertEqual(text["fleet-chart"].count("/releases/tag/fleet-battery-v3)"), 2)
         for page in ["README.md", "BAT-DAU.md"]:
             self.assertIn("https://github.com/VnRobo/vnrobo-agent/blob/main/" + page, text["fleet-connect"])
         self.assertIn("Không nhập token vào Colab", text["fleet-connect"])
@@ -343,11 +343,37 @@ class FleetTrialTests(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 sample(*values)
 
+    def test_csv_download_matches_validated_readings(self):
+        import base64
+        import re
+
+        rich = MagicMock()
+        rich.HTML.side_effect = str
+        scope = {}
+        with patch.dict("sys.modules", {"IPython.display": rich}), patch("builtins.print"), \
+                patch("socket.socket") as network:
+            exec(self.practice, scope)
+            for levels in ([20, 10, 9, 45, 19], [0], [100] * 200):
+                rich.reset_mock()
+                exec(self.episodes.replace("[20, 10, 9, 45, 19]", repr(levels)), scope)
+                rich.display.assert_called_once()
+                anchor = rich.display.call_args.args[0]
+                match = re.fullmatch(r'<a download="battery.csv" href="data:text/csv;base64,([^"]+)">[^<]+</a>', anchor)
+                self.assertIsNotNone(match)
+                expected = "batteryLevel\n" + "".join(f"{value}\n" for value in levels)
+                self.assertEqual(base64.b64decode(match[1], validate=True), expected.encode())
+            rich.reset_mock()
+            with self.assertRaises(ValueError):
+                exec(self.episodes.replace("[20, 10, 9, 45, 19]", "[9, 101]"), scope)
+            rich.display.assert_not_called()
+            network.assert_not_called()
+
     def test_battery_episodes_and_csv(self):
         scope = {}
         with self.assertRaisesRegex(RuntimeError, "Run the alert cell"):
             exec(self.episodes, scope)
-        with patch("builtins.print") as output, patch("requests.get") as network:
+        with patch.dict("sys.modules", {"IPython.display": None}), patch("builtins.print") as output, \
+                patch("requests.get") as network:
             exec(self.practice, scope)
             exec(self.episodes, scope)
             output.assert_any_call("batteryLevel", 20, 10, 9, 45, 19, sep="\n")

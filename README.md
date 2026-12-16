@@ -164,9 +164,9 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 [Try three heartbeats in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-samples). Replace a missing message with an offline report to see why the online sample share drops from 100% to 67%. Run this cell on its own without a token.
 
-**Ba cảnh báo, mấy đợt pin yếu?** [Thử trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs) với năm số đo giả lập, sau đó đối chiếu CSV trên máy.
+**Ba cảnh báo, mấy đợt pin yếu?** [Thử trên Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs) với năm số đo giả lập. Tải `battery.csv` trong kết quả và chọn lần đo 3 trong trình đọc bên dưới.
 
-**Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then check the CSV locally.
+**Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then download `battery.csv` from the output and select reading 3 in the viewer below.
 
 [Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3)
 
