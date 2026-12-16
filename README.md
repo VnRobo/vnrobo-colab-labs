@@ -65,11 +65,11 @@ At 10 mm and 5°, **you can score 6/6 while the robot passes only 1/6**. Cover t
 
 ## Lớp G1 trong 20 phút · 20-minute G1 class
 
-[Chia nhóm và tính số bản in · Plan groups and print counts](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
+[Tải gói ngoại tuyến · Download the offline kit (ZIP)](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-class-20min.zip) · [Chỉ lấy công cụ · Planner only](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/g1-class-v1)
 
-Dạy bằng G1 Preview hoặc thẻ giấy khi thiếu máy. Tải PDF trước giờ học. Mỗi người điền một phiếu riêng.
+Giải nén cả thư mục rồi mở `g1-class.html`. Nhập số học viên dùng từng ngôn ngữ và số máy có mạng. Nếu không có mạng, nhập 0 máy. Mở hai phiếu Việt, Anh và trang thẻ song ngữ ngay trong kế hoạch để in theo số lượng đã tính.
 
-Use G1 Preview or printed cards when devices are scarce. Download the PDFs before class. Each learner completes one sheet.
+Extract all four files together and open `g1-class.html`. Enter the learner count for each language and the number of connected devices. Enter zero devices for a paper class. Open the Vietnamese and English worksheets and bilingual cards from the plan to print the suggested quantities.
 
 ## Start with two readings · Bắt đầu với hai số đo
 
