@@ -77,9 +77,9 @@ Use G1 Preview or printed cards when devices are scarce. Download the PDFs befor
 
 **ZIP · 15 phút / 15 minutes** · [Học viên / Student](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-student.zip) · [Giáo viên có đáp án / Teacher with keys](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/g1-teacher.zip)
 
-Giải nén trước khi mở bài. Chỉ chia sẻ thư mục `student` với học viên. Trong đó có bài HTML và phiếu PDF tiếng Việt, tiếng Anh.
+Giải nén rồi mở `session.html` trong gói giáo viên để tính số phiếu, chia nhóm và soạn yêu cầu tư vấn cho bài lấy mẫu 15 phút. Chỉ chia sẻ thư mục `student` với học viên. Trong đó có bài HTML và phiếu PDF tiếng Việt, tiếng Anh.
 
-Extract before opening. Share only the `student` folder with learners. It contains the HTML lab and both Vietnamese and English worksheets.
+Extract the teacher ZIP and open `session.html` to plan copies, form groups and draft a support request for the 15-minute sampling lesson. Share only the `student` folder with learners. It contains the HTML lab and both Vietnamese and English worksheets.
 
 **Thực hành trên giấy · Paper lab (15 min)**
 
