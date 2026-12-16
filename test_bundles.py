@@ -11,11 +11,13 @@ class BundleTest(unittest.TestCase):
             path = HERE / f"g1-{role}.zip"
             self.assertEqual(path.read_bytes(), bundle(teacher=role == "teacher"))
             if role == "teacher":
-                expected.add("README.txt")
+                expected.update(("README.txt", "session.html"))
             expected.update(f"{role}/sampling-{role}-{lang}.pdf" for lang in ("vi", "en"))
             with ZipFile(path) as archive:
                 self.assertCountEqual(archive.namelist(), expected)
                 self.assertIsNone(archive.testzip())
+                if role == "teacher":
+                    self.assertEqual(archive.read("session.html"), (HERE / "session.html").read_bytes())
                 self.assertEqual(archive.read("student/g1-sampling.html"),
                                  (HERE.parent / "g1-sampling.html").read_bytes())
                 for name in expected:

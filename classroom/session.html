@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>G1 · Lấy mẫu / Sampling · 15 min</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:1rem;max-width:46rem;color:#102e42;background:#f3f7fa;font:1rem/1.5 system-ui,sans-serif}
+header,.row,nav{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+header{justify-content:space-between;color:#075e63}
+h1,h2,p{margin:.6rem 0}
+h1{font-size:1.65rem}h2{font-size:1.13rem}
+section{background:white;padding:1rem;border:1px solid #ccdae1;border-radius:1rem;margin:1rem 0}
+label{flex:1 1 10rem;font-weight:600}
+input,button,textarea,a{font:inherit;color:inherit}
+input,textarea{display:block;padding:.55rem;border:1px solid #647e89;border-radius:.5rem;width:100%;background:white}
+button,a{display:inline-block;min-height:44px;padding:.6rem .8rem;cursor:pointer;border:none;border-radius:.5rem;color:white;background:#075e63}
+a{color:#075e63;background:#e4f5f3}
+textarea{resize:vertical;min-height:16rem}
+#plan{border-left:4px solid #087775;padding-left:1rem}
+#error{color:#864011}
+small{display:block;margin:.5rem 0}
+html[lang=vi] main [lang=en],html[lang=en] main [lang=vi],[hidden]{display:none}
+@media print{body{background:white;color:black}nav,#support,small,button{display:none}section{break-inside:avoid}}
+</style>
+<header><strong>VnRobo · G1 / 15 min</strong><button id="language" type="button">English</button></header>
+<main>
+<h1><span lang="vi">Camera đã bỏ lỡ điều gì?</span><span lang="en">What did the camera miss?</span></h1>
+<noscript>Hãy bật JavaScript hoặc dùng phiếu PDF. / Enable JavaScript or use the PDFs.</noscript>
+<section>
+<h2><span lang="vi">Chuẩn bị lớp</span><span lang="en">Prepare the class</span></h2>
+<div class="row">
+<label><span lang="vi">Học viên dùng phiếu Việt</span><span lang="en">Vietnamese sheets</span><input id="vi" inputmode="numeric" value="0"></label>
+<label><span lang="vi">Học viên dùng phiếu Anh</span><span lang="en">English sheets</span><input id="en" inputmode="numeric" value="0"></label>
+<label><span lang="vi">Máy có bài HTML</span><span lang="en">Devices with the lab</span><input id="devices" inputmode="numeric" value="0"></label>
+</div>
+<small lang="vi">Mỗi người một phiếu. Để số máy bằng 0 nếu học trên giấy. Chỉ nhập số lượng, không nhập tên.</small>
+<small lang="en">One sheet per learner. Use zero devices for paper only. Enter counts, never names.</small>
+<div aria-live="polite" aria-atomic="true"><p id="error"></p><div id="plan"></div></div>
+</section>
+<section>
+<h2><span lang="vi">Ba chặng, mỗi chặng 5 phút</span><span lang="en">Three five-minute rounds</span></h2>
+<div lang="vi">
+<p><b>0–5′</b> · Khoanh các mốc camera đo ở A, B và C. So sánh độ lệch lớn nhất.</p>
+<p><b>5–10′</b> · Tính chiều cao ở giây thứ 10. Đổi độ trễ từ 150 sang 151 ms. Khi nào phải dừng nội suy?</p>
+<p><b>10–15′</b> · Đổi phiếu, giải thích lựa chọn rồi đối chiếu với đáp án. Nhóm có máy thử lại trong bài HTML.</p>
+</div>
+<div lang="en">
+<p><b>0–5′</b> · Circle the samples in A, B and C. Compare peak deviations.</p>
+<p><b>5–10′</b> · Estimate height at ten seconds. Switch the delay from 150 to 151 ms. When must interpolation stop?</p>
+<p><b>10–15′</b> · Swap sheets, explain decisions and check the key. Groups with devices can replay the HTML lab.</p>
+</div>
+<nav>
+<a href="student/g1-sampling.html"><span lang="vi">Mở bài</span><span lang="en">Open lab</span></a>
+<a href="student/sampling-student-vi.pdf">PDF · VI</a><a href="student/sampling-student-en.pdf">PDF · EN</a>
+<button id="print" disabled><span lang="vi">In kế hoạch</span><span lang="en">Print plan</span></button>
+</nav>
+</section>
+<section id="support" hidden>
+<h2 id="topic"><span lang="vi">Cần hỗ trợ tổ chức lớp?</span><span lang="en">Need help running the class?</span></h2>
+<small lang="vi">Sao chép nội dung rồi dán vào ô tin nhắn khi có mạng. Thêm lịch dự kiến trước khi gửi. Mẫu G1 trên trang liên hệ dành cho bài 20 phút khác. Công cụ này không tự gửi dữ liệu.</small>
+<small lang="en">Copy the text and paste it into the message field when online. Add your preferred date before sending. The contact page’s G1 template is for a different 20-minute activity. This tool sends nothing.</small>
+<textarea readonly aria-labelledby="topic" id="draft"></textarea>
+<p id="status" role="status"></p>
+<nav><button id="copy"><span lang="vi">Sao chép</span><span lang="en">Copy request</span></button>
+<a id="contact" target="_blank" rel="noopener noreferrer"><span lang="vi">Mở trang liên hệ</span><span lang="en">Open contact page</span></a></nav>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id)
+let english = navigator.language.toLowerCase().startsWith('en')
+const tr = (vi, en) => english ? en : vi
+const fields = ['vi','en','devices'].map(get)
+function update() {
+  document.documentElement.lang = tr('vi','en')
+  get('language').textContent = tr('English','Tiếng Việt')
+  get('language').lang = tr('en','vi')
+  const [vi,en,devices] = fields.map(field => Number(field.value))
+  const total = vi + en
+  const valid = fields.every(field => /^[0-9]{1,3}$/.test(field.value)) && total > 0 && total <= 999
+  get('support').hidden = get('print').disabled = !valid
+  get('status').textContent = get('plan').textContent = get('draft').value = ''
+  get('error').textContent = valid ? '' : tr('Nhập số nguyên từ 0 đến 999. Tổng số học viên từ 1 đến 999.','Enter whole numbers from 0 to 999, with 1 to 999 learners in total.')
+  if (!valid) return
+  const trio = total > 1 && total % 2 === 1
+  const pairs = Math.floor((total - (trio ? 3 : 0)) / 2)
+  const groups = Math.max(1,Math.floor(total/2))
+  const digital = Math.min(groups,devices)
+  const grouping = total === 1 ? tr('Làm cá nhân','Individual practice') :
+    tr(pairs+' cặp'+(trio?' và 1 nhóm ba':''),'Pairs: '+pairs+(trio?' · One group of three':''))
+  get('plan').textContent = tr(
+    'In '+vi+' phiếu Việt và '+en+' phiếu Anh cho '+total+' người. '+grouping+'. Nhóm có máy: '+digital+'. Nhóm chỉ dùng giấy: '+(groups-digital)+'.',
+    'Print '+vi+' Vietnamese and '+en+' English sheets for '+total+' learners. '+grouping+'. Groups with a device: '+digital+'. Paper only: '+(groups-digital)+'.')
+  get('draft').value = tr(
+    'Tôi muốn tổ chức bài lấy mẫu G1 trên dữ liệu mô phỏng (15 phút). Sĩ số: '+total+'. Phiếu tiếng Việt: '+vi+'. Phiếu tiếng Anh: '+en+'. Số máy: '+devices+'. VnRobo có thể tư vấn cách tổ chức và báo chi phí hỗ trợ không?',
+    'I plan to teach the 15-minute G1 sampling activity with simulated data. Learners: '+total+'. Vietnamese sheets: '+vi+'. English sheets: '+en+'. Devices: '+devices+'. Could you suggest a teaching plan and quote the cost of support?')
+  get('contact').href = 'https://vnrobo.com'+tr('','/en')+'/contact?interest=classes-projects#name'
+}
+get('language').onclick = () => { english = !english; update() }
+for (const field of fields) field.oninput = update
+get('print').onclick = () => window.print()
+get('copy').onclick = async () => {
+  const text = get('draft').value
+  try {
+    await navigator.clipboard.writeText(text)
+    if (get('draft').value === text) get('status').textContent = tr('Đã sao chép.','Copied.')
+  } catch {
+    if (get('draft').value !== text) return
+    get('draft').focus()
+    get('draft').select()
+    get('status').textContent = tr('Đã chọn nội dung. Dùng lệnh Sao chép của thiết bị.','Text selected. Use your device’s Copy command.')
+  }
+}
+update()
+</script>
+</html>

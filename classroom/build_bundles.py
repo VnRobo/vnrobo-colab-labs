@@ -16,7 +16,9 @@ Work in pairs. Write down your prediction before running the lab.
 Extract the ZIP and open g1-sampling.html in a browser with JavaScript.
 Without a device, use the table on the sheet. The data is synthetic.
 """
-TEACHER = """Chỉ phát thư mục student cho học viên. Giữ lại đáp án trong teacher.
+TEACHER = """Mở session.html để chia nhóm và soạn yêu cầu hỗ trợ cho bài 15 phút.
+Open session.html to plan groups and draft a support request for this 15-minute lesson.
+Chỉ phát thư mục student cho học viên. Giữ lại đáp án trong teacher.
 Share only the student folder with learners. Keep the teacher keys separate.
 
 """
@@ -35,6 +37,7 @@ def bundle(*, teacher):
         add("student/README.txt", GUIDE.encode())
         add("student/g1-sampling.html", (HERE.parent / "g1-sampling.html").read_bytes())
         if teacher:
+            add("session.html", (HERE / "session.html").read_bytes())
             add("README.txt", (TEACHER + GUIDE).encode())
         for role in ("student", "teacher") if teacher else ("student",):
             for language in ("vi", "en"):
