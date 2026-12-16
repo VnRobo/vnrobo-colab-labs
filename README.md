@@ -75,6 +75,17 @@ Use G1 Preview or printed cards when devices are scarce. Download the PDFs befor
 
 [Tải hai bài G1 ngoại tuyến · Download both offline G1 exercises](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/g1-sampling-v2/g1-sampling.html)
 
+**Thực hành trên giấy · Paper lab (15 min)**
+
+| G1 · A4 | Tiếng Việt | English |
+| --- | --- | --- |
+| 01 | [Phiếu học viên](classroom/sampling-student-vi.pdf) | [Student sheet](classroom/sampling-student-en.pdf) |
+| 02 | [Đáp án và thang điểm](classroom/sampling-teacher-vi.pdf) | [Answer key and scoring](classroom/sampling-teacher-en.pdf) |
+
+In phiếu 01 cho mỗi người. Làm theo cặp, so sánh ba lịch lấy mẫu rồi tính chiều cao ở giây thứ 10. Có thể làm trọn bài không cần máy. Giữ riêng đáp án 02 đến khi thảo luận.
+
+Print sheet 01 for each learner. In pairs, compare three sampling schedules and estimate base height at ten seconds. No device is needed. Save key 02 for the discussion.
+
 **Thử thêm 1 ms · One more millisecond**
 
 Ở bài 02, giữ mẫu trước ở chế độ đứng. Dự đoán xem có thể tính chiều cao đế robot ở giây thứ 10 khi mẫu mới trễ 150 ms hay không. Bấm **+1 ms** và thử lại. Điều gì thay đổi khi mẫu trước bị thiếu?
