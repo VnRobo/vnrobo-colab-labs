@@ -1,3 +1,4 @@
+from pathlib import Path
 import unittest
 from zipfile import ZipFile
 
@@ -27,3 +28,31 @@ class BundleTest(unittest.TestCase):
             url = f"https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/{path.name}"
             for doc in ("README.md", "releases/g1-sampling-v2.md"):
                 self.assertIn(f"]({url})", (HERE.parent / doc).read_text(encoding="utf-8"))
+
+    def test_walk_classroom_downloads(self):
+        from classroom.build_bundles import walk_bundle
+
+        student = {"student/README.txt", "student/walk-score.html",
+                   "student/walk-student-vi.pdf", "student/walk-student-en.pdf"}
+        teacher = {"README.txt", "teacher/walk-teacher-vi.pdf", "teacher/walk-teacher-en.pdf"}
+        for role in ("student", "teacher"):
+            with self.subTest(role=role):
+                path = HERE / f"walk-{role}.zip"
+                self.assertEqual(path.read_bytes(), walk_bundle(teacher=role == "teacher"))
+                with ZipFile(path) as archive:
+                    self.assertCountEqual(archive.namelist(), student | teacher if role == "teacher" else student)
+                    self.assertIsNone(archive.testzip())
+                    self.assertEqual(archive.read("student/walk-score.html"),
+                                     (HERE.parent / "walk-score.html").read_bytes())
+                    for name in archive.namelist():
+                        if name.endswith(".pdf"):
+                            self.assertEqual(archive.read(name), (HERE / Path(name).name).read_bytes())
+                    guide = archive.read("student/README.txt").decode()
+                    for text in ("10 mm", "11°", "12°", "Chấm bài", "Check answers"):
+                        self.assertIn(text, guide)
+                    self.assertNotIn("teacher", guide)
+                    if role == "teacher":
+                        self.assertIn("Share only", archive.read("README.txt").decode())
+                url = f"https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/{path.name}"
+                for doc in ("README.md", "releases/walk-score-v2.md"):
+                    self.assertIn(f"]({url})", (HERE.parent / doc).read_text(encoding="utf-8"))

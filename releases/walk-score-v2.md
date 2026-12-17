@@ -1,5 +1,11 @@
 [**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/walk-score-v2/walk-score.html) · `walk-score.html`
 
+[**Gói học viên · Student ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-student.zip) · [**Gói giáo viên · Teacher ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-teacher.zip)
+
+Giải nén để dùng ngoại tuyến. Gói học viên gồm bài HTML và phiếu A4 song ngữ. Gói giáo viên có thêm hướng dẫn và đáp án riêng. Chỉ phát thư mục `student` sau khi thảo luận theo cặp.
+
+Extract before use. The student pack includes the offline lab and A4 sheets in Vietnamese and English. The teacher pack adds a lesson plan and separate answer keys. Share only the `student` folder after pair discussion.
+
 **Thử ngay · 30 giây · Không cần tải tệp**
 
 Robot tự đặt hai hộp rồi rút tay. Cả hai hộp đều đứng yên. Sai số cho phép tối đa là **10 mm và 5°**. Lượt A lệch 10 mm và 5°. Lượt B lệch 8 mm và 6°. Chạm vào lựa chọn của bạn.
