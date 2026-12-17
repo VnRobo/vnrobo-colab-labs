@@ -34,7 +34,7 @@ class BundleTest(unittest.TestCase):
 
         student = {"student/README.txt", "student/walk-score.html",
                    "student/walk-student-vi.pdf", "student/walk-student-en.pdf"}
-        teacher = {"README.txt", "teacher/walk-teacher-vi.pdf", "teacher/walk-teacher-en.pdf"}
+        teacher = {"README.txt", "walk-votes.html", "teacher/walk-teacher-vi.pdf", "teacher/walk-teacher-en.pdf"}
         for role in ("student", "teacher"):
             with self.subTest(role=role):
                 path = HERE / f"walk-{role}.zip"
@@ -53,6 +53,7 @@ class BundleTest(unittest.TestCase):
                     self.assertNotIn("teacher", guide)
                     if role == "teacher":
                         self.assertIn("Share only", archive.read("README.txt").decode())
+                        self.assertEqual(archive.read("walk-votes.html"), (HERE / "walk-votes.html").read_bytes())
                 url = f"https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/{path.name}"
                 for doc in ("README.md", "releases/walk-score-v2.md"):
                     self.assertIn(f"]({url})", (HERE.parent / doc).read_text(encoding="utf-8"))

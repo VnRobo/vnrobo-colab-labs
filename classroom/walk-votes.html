@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Walk to Grasp · Phiếu lớp / Class votes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:1rem;max-width:48rem;font:1rem/1.5 system-ui,sans-serif;background:#f1f6f6;color:#173449}
+header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+header{font-weight:700;color:#006859}
+section{padding:1rem 1.2rem;background:white;border:1px solid #c9dbda;border-radius:1rem;margin:1rem 0}
+h1,h2,p{margin:.5rem 0}
+h1{font-size:1.65rem;line-height:1.2}h2{font-size:1.2rem}
+label{display:block;font-weight:600}
+input,button,textarea,a{font:inherit;min-height:44px;padding:.5rem .7rem;border-radius:.5rem}
+input,textarea{border:1px solid #69818c;color:inherit;background:white;width:100%}
+input[aria-invalid=true]{border:2px solid #ab3814}
+input{margin-top:.3rem}
+#size{max-width:10rem;display:block}
+#votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.8rem 0}
+a,button{background:#006859;color:white;border:0;cursor:pointer;display:inline-block;text-align:center}
+header button,#reset{background:#deeeeb;color:#00564b}
+#results{border-top:5px solid #008274}
+#summary{font-weight:700;color:#005e52;font-size:1.15rem}
+#prompts{padding-left:1.3rem}li{margin:.55rem 0}
+#hint{color:#864011}
+textarea{margin:.5rem 0;min-height:10rem}
+@media screen and (max-width:32rem){#votes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:white;padding:0;font-size:10pt}#support,button,#hint,nav{display:none}section{break-inside:avoid}#votes{grid-template-columns:repeat(3,1fr)}input{min-height:0;padding:.2rem}}
+</style>
+<header>VnRobo · Walk to Grasp <button id="language">English</button></header>
+<main>
+<noscript>Bật JavaScript hoặc dùng đáp án PDF. / Enable JavaScript or use the PDF key.</noscript>
+<section>
+<h1 id="heading"></h1>
+<p id="rule"></p>
+<label><span id="countLabel"></span><input id="size" inputmode="numeric" autocomplete="off"></label>
+<p id="instruction"></p>
+<div id="votes"></div>
+<div class="row"><span id="hint" role="status"></span><button id="reset"></button></div>
+</section>
+<div aria-live="polite">
+<section id="results" hidden>
+<h2 id="focus"></h2>
+<p id="summary"></p>
+<ul id="prompts"></ul>
+<p id="meaning"></p>
+<button id="print"></button>
+</section>
+</div>
+<section id="support" hidden>
+<h2 id="topic"></h2>
+<p id="privacy"></p>
+<textarea id="draft" readonly aria-labelledby="topic"></textarea>
+<nav class="row"><button id="copy"></button><a id="contact" target="_blank" rel="noopener noreferrer"></a></nav>
+<p id="status" role="status"></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+let english = navigator.language.toLowerCase().startsWith('en')
+const t = (vi,en) => english ? en : vi
+const prompts = [
+  ['Sau khi tay rời hộp, điều gì cho thấy cả hai sai số đều trong giới hạn?', 'After withdrawal, how do we know both errors meet the limits?'],
+  ['Tay còn chạm hộp đang chuyển động. Khi nào mới đo được kết quả cuối?', 'The hand still touches the moving box. When can we measure the final pose?'],
+  ['Sai số góc là 12°. Đổi giới hạn từ 11° sang 12° có tác dụng gì?', 'The angle error is 12°. What changes when the limit rises from 11° to 12°?'],
+  ['Có người hỗ trợ. Vì sao vẫn giữ lượt này trong tổng số lần thử?', 'An operator helped. Why keep this attempt in the denominator?'],
+  ['Hộp rơi lúc vận chuyển. Robot đã hoàn thành bước nào trước đó?', 'The box fell in transit. Which steps had the robot already completed?'],
+  ['Thiếu số đo vị trí. Thay bằng 0 sẽ làm thay đổi kết luận ra sao?', 'Position is missing. How would substituting zero affect the verdict?']
+]
+const votes = prompts.map((_,i)=>{
+  const label = document.createElement('label')
+  const input = document.createElement('input')
+  input.id = 'v'+(i+1)
+  input.inputMode = 'numeric'
+  input.autocomplete = 'off'
+  label.append(document.createElement('span'),input)
+  $('votes').append(label)
+  return input
+})
+function count(input,min,max) {
+  const n = Number(input.value)
+  const ok = /^\d{1,3}$/.test(input.value) && min <= n && n <= max
+  input.setAttribute('aria-invalid',!ok && input.value !== '')
+  return ok ? n : null
+}
+function update() {
+  const n = count($('size'),1,999)
+  const totals = votes.map(input=>count(input,0,n ?? 999))
+  $('support').hidden = n === null
+  $('status').textContent = ''
+  $('draft').value = n === null ? '' : t(
+    'Tôi muốn tổ chức bài Walk to Grasp 15 phút cho '+n+' học viên, dùng sáu lượt đặt hộp giả lập. VnRobo có thể hỗ trợ hướng dẫn và báo chi phí cho lớp này không?',
+    'I plan to run the 15-minute Walk to Grasp activity with '+n+' learners using six simulated placements. Could you advise on facilitation and pricing for this class?')
+  $('results').hidden = true
+  $('prompts').replaceChildren()
+  $('summary').textContent = $('focus').textContent = ''
+  if (n === null || totals.includes(null)) {
+    $('hint').textContent = n === null ? t('Nhập sĩ số từ 1 đến 999.', 'Enter 1 to 999 learners.') :
+      t('Mỗi lượt cần một số nguyên từ 0 đến '+n+'.','Enter a whole number from 0 to '+n+' for each trial.')
+    return
+  }
+  $('hint').textContent = t('Đủ sáu lượt.', 'All six trials entered.')
+  // At 10 mm and 5° only the first placement passes.
+  const misses = totals.map((passes,i)=>i===0 ? n-passes : passes)
+  const most = Math.max(...misses)
+  const score = n*6 - misses.reduce((sum,x)=>sum+x,0)
+  $('summary').textContent = t('Phán đoán đúng: ','Correct verdicts: ')+score+'/'+(n*6)
+  $('focus').textContent = most ? t('Lượt dễ nhầm nhất','Most frequent mistakes') :
+    t('Cả lớp chọn đúng. Hãy hỏi vì sao lượt 2 trượt.', 'All verdicts match. Ask why trial 2 failed.')
+  misses.forEach((m,i)=>{
+    if (!most || m!==most) return
+    const item = document.createElement('li')
+    item.dataset.trial = i+1
+    item.textContent = t('Lượt ','Trial ')+(i+1)+' · '+m+'/'+n+t(' chọn sai. ',' incorrect. ')+t(...prompts[i])
+    $('prompts').append(item)
+  })
+  $('results').hidden = false
+}
+function render() {
+  document.documentElement.lang = t('vi','en')
+  $('language').textContent = t('English','Tiếng Việt')
+  $('language').lang = t('en','vi')
+  $('heading').textContent = t('Cả lớp hay nhầm ở lượt nào?', 'Which trial confused the class?')
+  $('rule').textContent = t('Dùng phiếu gốc ở 10 mm và 5°. Chỉ đếm khi mỗi người đã chọn Đạt hoặc Trượt cho cả sáu lượt.', 'Use the original 10 mm and 5° worksheet. Count only after everyone has marked all six trials Pass or Fail.')
+  $('countLabel').textContent = t('Số người trả lời','Respondents')
+  $('instruction').textContent = t('Nhập số người chọn Đạt ở từng lượt. Điền 0 nếu không ai chọn Đạt. Không nhập tên.', 'Enter the number who voted Pass for each trial. Use 0 for no Pass votes. Do not enter names.')
+  votes.forEach((input,i)=>input.previousElementSibling.textContent=t('Lượt ','Trial ')+(i+1))
+  $('meaning').textContent = t('Robot đạt 1/6. Bảng chỉ đếm lựa chọn đúng, chưa chấm lời giải thích hoặc điểm cá nhân.', 'The robot passed 1/6. This tally counts correct decisions only. It does not grade explanations or individuals.')
+  $('reset').textContent = t('Xóa số liệu','Clear counts')
+  $('print').textContent = t('In kết quả','Print results')
+  $('topic').textContent = t('Cần người hướng dẫn lớp?', 'Need a facilitator?')
+  $('privacy').textContent = t('Mẫu chỉ dùng sĩ số. Khi có mạng, dán vào ô tin nhắn và thêm ngày dự kiến. Không tự gửi.', 'The draft includes only the class size from your entries. When online, paste it into the message field and add a date. Nothing is sent automatically.')
+  $('contact').textContent = t('Mở trang liên hệ','Open contact page')
+  $('contact').href = 'https://vnrobo.com'+t('','/en')+'/contact?interest=classes-projects#name'
+  $('copy').textContent = t('Sao chép mẫu','Copy request')
+  update()
+}
+$('language').onclick = ()=>{ english=!english; render() }
+$('reset').onclick = ()=>{ for(const input of [$('size'),...votes]) input.value=''; update(); $('size').focus() }
+$('print').onclick = ()=>window.print()
+$('copy').onclick = async ()=>{
+  const text = $('draft').value
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    if ($('draft').value===text) $('status').textContent=t('Đã sao chép.','Copied.')
+  } catch {
+    if ($('draft').value!==text) return
+    $('draft').focus()
+    $('draft').select()
+    $('status').textContent=t('Chọn Sao chép trên thiết bị.','Use your device’s Copy command.')
+  }
+}
+for(const input of [$('size'),...votes]) input.oninput=update
+render()
+</script>
+</html>
