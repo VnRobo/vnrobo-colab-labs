@@ -42,6 +42,7 @@ On paper, circle the trial whose outcome changes. All data is synthetic.
 """
 WALK_TEACHER = """Walk to Grasp · Hướng dẫn đứng lớp / Instructor notes
 
+Mở walk-votes.html sau khi cả lớp trả lời để tìm lượt dễ nhầm và soạn yêu cầu hỗ trợ.
 In phiếu trong student và giữ đáp án trong teacher. Sau phần thảo luận
 theo cặp, chỉ chia sẻ thư mục student để cả lớp tự kiểm tra.
 0–3 phút   Thống nhất cách đo sau khi tay rời hộp.
@@ -49,6 +50,7 @@ theo cặp, chỉ chia sẻ thư mục student để cả lớp tự kiểm tra.
 9–15 phút  So sánh hai giới hạn góc. Phân biệt điểm người chấm với số lượt robot đạt.
 Trao đổi về lớp học khi có mạng: https://vnrobo.com/contact?interest=classes-projects#name
 
+Open walk-votes.html after voting to find common mistakes and draft a class request.
 Print the sheets in student. Keep the keys in teacher.
 Share only the student folder after pair discussion so learners can self-check.
 0–3 min    Agree on how to measure after the hand withdraws.
@@ -61,15 +63,15 @@ Discuss a class when online: https://vnrobo.com/en/contact?interest=classes-proj
 
 def bundle(*, teacher):
     return _pack(teacher=teacher, lab="g1-sampling.html", prefix="sampling",
-                 guide=GUIDE, instructions=TEACHER, session=True)
+                 guide=GUIDE, instructions=TEACHER, tool="session.html")
 
 
 def walk_bundle(*, teacher):
     return _pack(teacher=teacher, lab="walk-score.html", prefix="walk",
-                 guide=WALK_GUIDE, instructions=WALK_TEACHER, session=False)
+                 guide=WALK_GUIDE, instructions=WALK_TEACHER, tool="walk-votes.html")
 
 
-def _pack(*, teacher, lab, prefix, guide, instructions, session):
+def _pack(*, teacher, lab, prefix, guide, instructions, tool):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         def add(name, content):
@@ -82,8 +84,7 @@ def _pack(*, teacher, lab, prefix, guide, instructions, session):
         add("student/README.txt", guide.encode())
         add(f"student/{lab}", (HERE.parent / lab).read_bytes())
         if teacher:
-            if session:
-                add("session.html", (HERE / "session.html").read_bytes())
+            add(tool, (HERE / tool).read_bytes())
             add("README.txt", (instructions + guide).encode())
         for role in ("student", "teacher") if teacher else ("student",):
             for language in ("vi", "en"):
