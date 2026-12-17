@@ -22,6 +22,8 @@ h2{font-size:19px;margin:0 0 14px}p{margin:8px 0 16px;color:#405b69}
 .choices b{font-size:25px;font-variant-numeric:tabular-nums}
 .choices button[aria-pressed=true],.primary{background:#103b50;color:white;border-color:#103b50}
 .primary:hover{background:#0c5b63}
+code{display:block;overflow-wrap:anywhere;padding:10px;background:#e4edf5;border-radius:8px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:650;padding:12px 0}
 meter{display:block;width:100%;height:14px;margin:4px 0 8px}
 section{background:white;border-radius:16px;border:1px solid #d3e0e4;padding:20px;margin-top:16px}
 #feedback{padding:12px 14px;border-left:4px solid #078871;background:#e7f6f2;color:#123e3d}
@@ -63,12 +65,24 @@ a{text-decoration:none;display:inline-block}small{display:block;margin-top:14px;
 </div>
 <p id="why"></p>
 <small data-vi="Thử 5 rồi 6 phút với pin 9%. Sau đó đổi thành 45% và gửi lại ngay. Cảnh báo nào biến mất?" data-en="Compare 5 and 6 minutes at 9%. Then change to 45% and report now. Which alerts disappear?"></small>
+<hr>
+<h2 data-vi="03 · Kiểm tra riêng AMR-01" data-en="03 · Check AMR-01 on its own"></h2>
+<p data-vi="Khi có mạng, mở bản mô phỏng với số đo hiện tại. Không cần đăng nhập. Hai robot còn lại chỉ có trong bài này." data-en="When online, open the simulation with this reading. No sign-in needed. The other two robots appear only in this exercise."></p>
+<a class="primary" id="sample" target="_blank" rel="noreferrer"></a>
+<details id="python">
+<summary data-vi="Thử lại bằng Python ngoại tuyến" data-en="Replay offline with Python"></summary>
+<p data-vi="Tải và kiểm tra first_ping.py theo hướng dẫn khi có mạng. Trong thư mục chứa tệp, chạy lệnh bên dưới. Chế độ xem trước không gửi dữ liệu và không cần token." data-en="While online, download and verify first_ping.py using the guide. Run the command below in its folder. Preview sends no data and needs no token."></p>
+<a id="instructions" target="_blank" rel="noreferrer" data-vi="Tải và kiểm tra tệp ↗" data-en="Download and verify the file ↗"></a>
+<p>Windows</p><code id="win"></code>
+<p>macOS / Linux</p><code id="unix"></code>
+</details>
 </section>
 <footer>
 <h2 data-vi="Thử với robot của bạn" data-en="Try your own robot"></h2>
 <p data-vi="Bài tập dùng dữ liệu giả lập trên máy này. Khi có mạng, tạo robot thử riêng rồi làm theo hướng dẫn Linux. Giữ token trên máy chạy robot." data-en="This exercise uses local sample data. When online, create a test robot and follow the Linux guide. Keep the token on the robot computer."></p>
 <div class="row">
 <a class="primary" id="connect" data-vi="Tạo robot thử ↗" data-en="Create a test robot ↗"></a>
+<a id="quote" data-vi="Hỏi giá Fleet ↗" data-en="Request a Fleet quote ↗"></a>
 <a id="guide" data-vi="Hướng dẫn Linux ↗" data-en="Linux guide ↗"></a>
 </div>
 </footer>
@@ -101,6 +115,11 @@ function update() {
   el('age').setAttribute('aria-valuetext', minutes(age));
   el('charge').value = battery + '%';
   el('battery').setAttribute('aria-valuetext', battery + '%');
+  el('sample').href = 'https://app.vnrobo.com' + (en ? '/en' : '/') + '#fleet-sample/' + battery + '/' + age;
+  el('sample').textContent = text('Mở Fleet', 'Open Fleet') + ' · ' + battery + '% · ' + minutes(age) + ' ↗';
+  const preview = ' -I first_ping.py --preview ' + battery + ' --age-minutes ' + age;
+  el('win').textContent = 'py -3' + preview;
+  el('unix').textContent = 'python3' + preview;
   const labels = {critical:text('Khẩn cấp','Critical'),warning:text('Cảnh báo','Warning'),info:text('Thông tin','Info')};
   el('queue').replaceChildren(...alerts(age,battery).map(([robot,kind,severity], i) => {
     const item = document.createElement('li');
@@ -130,6 +149,8 @@ function render() {
   document.querySelectorAll('[data-vi]').forEach(node => node.textContent = en ? node.dataset.en : node.dataset.vi);
   el('language').textContent = text('English','Tiếng Việt');
   el('connect').href = 'https://app.vnrobo.com' + (en ? '/en' : '') + '/onboarding/robot';
+  el('quote').href = 'https://vnrobo.com' + (en ? '/en' : '') + '/contact?interest=fleet-quote#name';
+  el('instructions').href = 'https://github.com/VnRobo/vnrobo-agent' + (en ? '#send-once-with-python-on-windows-macos-or-linux' : '/blob/main/BAT-DAU.md');
   el('guide').href = 'https://github.com/VnRobo/vnrobo-agent' + (en ? '#1-install-and-check-the-version' : '/blob/main/BAT-DAU.md');
   for (const [id,age] of readings()) {
     const button = el('r'+id);
@@ -156,6 +177,7 @@ el('language').onclick = () => { en = !en; render(); };
 el('age').oninput = el('battery').oninput = update;
 el('fresh').onclick = () => { el('age').value = 0; update(); };
 el('reset').onclick = () => {
+  el('python').open = false;
   prediction = 0;
   el('age').value = 6;
   el('battery').value = 9;

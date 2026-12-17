@@ -186,9 +186,9 @@ Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên tr�
 
 Explore the sample or filter alerts in your own CSV offline in a browser. For sample reading 8 (9%), compare 5:00 with 5:01. You set the simulated time because the CSV has no timestamps.
 
-[Tải bài xếp cảnh báo ngoại tuyến](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · Mở tệp HTML bằng trình duyệt có JavaScript. Chọn một trong ba robot rồi thử thay đổi mức pin và thời gian. Không cần tài khoản.
+[Tải bài xếp cảnh báo ngoại tuyến](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v2/fleet-triage.html) · Mở tệp HTML bằng trình duyệt có JavaScript. Chọn một trong ba robot rồi thử thay đổi mức pin và thời gian. Mở lại số đo AMR-01 trong Fleet hoặc chạy thử bằng Python. Không cần tài khoản.
 
-[Download the offline Fleet lab](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · Open the HTML file in a browser with JavaScript enabled. Pick one of three robots and change its battery reading and age. No sign-in needed.
+[Download the offline Fleet lab](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v2/fleet-triage.html) · Open the HTML file in a browser with JavaScript enabled. Pick one of three robots and change its battery reading and age. Replay AMR-01 in Fleet or with Python. No sign-in needed.
 
 [Thử gửi hai tín hiệu pin](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb) trong trình duyệt. Dùng CPU, không cần robot hoặc tài khoản Fleet. Tín hiệu chỉ đi trong phiên Colab. Ở bài tập tiếp theo, thử đổi tuổi tín hiệu từ 6 phút về 5 phút khi pin còn 9% và so sánh cảnh báo. Sau đó dự đoán robot nào đứng đầu danh sách cảnh báo và thử gửi tín hiệu mới trong mô phỏng ba robot.
 
