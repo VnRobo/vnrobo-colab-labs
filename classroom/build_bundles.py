@@ -43,6 +43,7 @@ On paper, circle the trial whose outcome changes. All data is synthetic.
 WALK_TEACHER = """Walk to Grasp · Hướng dẫn đứng lớp / Instructor notes
 
 Mở walk-votes.html sau khi cả lớp trả lời để tìm lượt dễ nhầm và soạn yêu cầu hỗ trợ.
+Sau khi thảo luận, hỏi lại cùng nhóm về lượt dễ nhầm. Nhập số phiếu Đạt lần hai để so sánh số phiếu đúng. Giữ nguyên số liệu lần đầu.
 In phiếu trong student và giữ đáp án trong teacher. Sau phần thảo luận
 theo cặp, chỉ chia sẻ thư mục student để cả lớp tự kiểm tra.
 0–3 phút   Thống nhất cách đo sau khi tay rời hộp.
@@ -51,6 +52,7 @@ theo cặp, chỉ chia sẻ thư mục student để cả lớp tự kiểm tra.
 Trao đổi về lớp học khi có mạng: https://vnrobo.com/contact?interest=classes-projects#name
 
 Open walk-votes.html after voting to find common mistakes and draft a class request.
+After discussion, repeat a difficult trial with the same group. Enter the new Pass count to compare correct votes. Leave the first round unchanged.
 Print the sheets in student. Keep the keys in teacher.
 Share only the student folder after pair discussion so learners can self-check.
 0–3 min    Agree on how to measure after the hand withdraws.

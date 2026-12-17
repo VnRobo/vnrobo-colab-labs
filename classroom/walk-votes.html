@@ -24,10 +24,16 @@ header button,#reset{background:#deeeeb;color:#00564b}
 #results{border-top:5px solid #008274}
 #summary{font-weight:700;color:#005e52;font-size:1.15rem}
 #prompts{padding-left:1.3rem}li{margin:.55rem 0}
+.revote{margin:.45rem 0 1rem;padding:.6rem .8rem;border-left:3px solid #008274;background:#f1f6f6}
+.revote label{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .75rem}
+.revote input{max-width:6rem;margin:0}
+.revote output{display:block;font-weight:600;color:#00564b;overflow-wrap:anywhere}
+.revote input[aria-invalid=true]{border-color:#ab3814}
 #hint{color:#864011}
 textarea{margin:.5rem 0;min-height:10rem}
 @media screen and (max-width:32rem){#votes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{body{background:white;padding:0;font-size:10pt}#support,button,#hint,nav{display:none}section{break-inside:avoid}#votes{grid-template-columns:repeat(3,1fr)}input{min-height:0;padding:.2rem}}
+@media print{.revote label,#againHint{display:none}.revote{padding:0;margin:0;background:none;border:0}
+#prompts li{margin:.3rem 0}body{background:white;padding:0;font-size:10pt}#support,button,#hint,nav{display:none}section{break-inside:avoid}#votes{grid-template-columns:repeat(3,1fr)}input{min-height:0;padding:.2rem}}
 </style>
 <header>VnRobo · Walk to Grasp <button id="language">English</button></header>
 <main>
@@ -44,6 +50,7 @@ textarea{margin:.5rem 0;min-height:10rem}
 <section id="results" hidden>
 <h2 id="focus"></h2>
 <p id="summary"></p>
+<p id="againHint"></p>
 <ul id="prompts"></ul>
 <p id="meaning"></p>
 <button id="print"></button>
@@ -85,6 +92,39 @@ function count(input,min,max) {
   input.setAttribute('aria-invalid',!ok && input.value !== '')
   return ok ? n : null
 }
+const secondVotes = Array(6).fill('')
+function addRevote(item,i,n,missed) {
+  const box = document.createElement('div')
+  box.className = 'revote'
+  const label = document.createElement('label')
+  label.textContent = t('Lượt '+(i+1)+' · Số phiếu Đạt lần hai','Trial '+(i+1)+' · New Pass votes')
+  const input = document.createElement('input')
+  input.id = 'again'+(i+1)
+  input.inputMode = 'numeric'
+  input.autocomplete = 'off'
+  input.value = secondVotes[i]
+  const result = document.createElement('output')
+  result.id = 'change'+(i+1)
+  result.htmlFor.add(input.id)
+  input.setAttribute('aria-describedby', 'againHint '+result.id)
+  label.append(input)
+  box.append(label,result)
+  item.append(box)
+  function compare() {
+    secondVotes[i] = input.value
+    const pass = count(input,0,n)
+    if (pass === null) {
+      result.textContent = input.value ? t('Nhập số nguyên từ 0 đến '+n+'.','Enter a whole number from 0 to '+n+'.') : ''
+      return
+    }
+    const before = n-missed
+    const after = i===0 ? pass : n-pass
+    const delta = after-before
+    result.textContent = t('Số phiếu đúng ','Correct votes ')+before+'/'+n+' → '+after+'/'+n+' ('+(delta>0?'+':'')+delta+')'
+  }
+  input.oninput = compare
+  compare()
+}
 function update() {
   const n = count($('size'),1,999)
   const totals = votes.map(input=>count(input,0,n ?? 999))
@@ -106,14 +146,19 @@ function update() {
   const misses = totals.map((passes,i)=>i===0 ? n-passes : passes)
   const most = Math.max(...misses)
   const score = n*6 - misses.reduce((sum,x)=>sum+x,0)
-  $('summary').textContent = t('Phán đoán đúng: ','Correct verdicts: ')+score+'/'+(n*6)
+  $('summary').textContent = t('Lần đầu đúng ', 'First round correct ')+score+'/'+(n*6)
   $('focus').textContent = most ? t('Lượt dễ nhầm nhất','Most frequent mistakes') :
     t('Cả lớp chọn đúng. Hãy hỏi vì sao lượt 2 trượt.', 'All verdicts match. Ask why trial 2 failed.')
+  $('againHint').hidden = !most
+  $('againHint').textContent = t(
+    'Sau khi thảo luận, có thể hỏi lại cùng nhóm về từng lượt dưới đây. Nhập số phiếu Đạt mới để so sánh. Sửa số liệu lần đầu sẽ xóa lần hai.',
+    'After discussion, ask the same group to vote again on any trial below. Enter the new Pass count to compare. Editing the first round clears the second.')
   misses.forEach((m,i)=>{
     if (!most || m!==most) return
     const item = document.createElement('li')
     item.dataset.trial = i+1
     item.textContent = t('Lượt ','Trial ')+(i+1)+' · '+m+'/'+n+t(' chọn sai. ',' incorrect. ')+t(...prompts[i])
+    addRevote(item,i,n,m)
     $('prompts').append(item)
   })
   $('results').hidden = false
@@ -138,7 +183,7 @@ function render() {
   update()
 }
 $('language').onclick = ()=>{ english=!english; render() }
-$('reset').onclick = ()=>{ for(const input of [$('size'),...votes]) input.value=''; update(); $('size').focus() }
+$('reset').onclick = ()=>{ secondVotes.fill(''); for(const input of [$('size'),...votes]) input.value=''; update(); $('size').focus() }
 $('print').onclick = ()=>window.print()
 $('copy').onclick = async ()=>{
   const text = $('draft').value
@@ -153,7 +198,7 @@ $('copy').onclick = async ()=>{
     $('status').textContent=t('Chọn Sao chép trên thiết bị.','Use your device’s Copy command.')
   }
 }
-for(const input of [$('size'),...votes]) input.oninput=update
+for(const input of [$('size'),...votes]) input.oninput=()=>{ secondVotes.fill(''); update() }
 render()
 </script>
 </html>
