@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>VnRobo · Walk to Grasp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#102d3d;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:20px clamp(12px,4vw,40px) 40px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #ccd9de;padding-bottom:15px}
+header b{font-size:18px;letter-spacing:-.03em}
+header span{color:#486270;font-size:14px;margin-left:10px}
+button,a{color:#104e67;font:inherit;font-weight:650;cursor:pointer}
+button{border:1px solid #b6cbd4;background:white;padding:9px 14px;min-height:44px;border-radius:10px}
+button:hover:not(:disabled){background:#e5f4fa}
+button:disabled{cursor:default;color:#57727c}
+:focus-visible{outline:3px solid #b94e00;outline-offset:3px}
+h1{font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.14;letter-spacing:-.035em;margin:24px 0 10px}
+p{margin:8px 0}
+#intro,footer{color:#445e6c;max-width:78ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin:22px 0}
+section{min-width:0}
+figure{margin:0;background:#0c2a3d;border-radius:20px;color:white;padding:14px 18px}
+figcaption{font-weight:650}
+#coords{color:#a4f2d4;font:600 15px ui-monospace,monospace}
+svg{display:block;width:100%;max-height:370px;margin:auto;user-select:none}
+svg.edit{cursor:crosshair;touch-action:none}
+text{font:12px system-ui;fill:#cfdee6}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;justify-content:center}
+.legend span{display:inline-block;text-align:center}
+.legend i{font-style:normal}
+.legend b{display:block}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid #ffc474;vertical-align:-1px}
+.legend span+span:before{border-radius:50%;border-color:#64e2c2}
+#controls{margin:15px 4px}
+label{display:flex;align-items:center;gap:12px;font-weight:700}
+input{width:100%;height:36px;min-width:0;accent-color:#066e68}
+output{font:600 15px ui-monospace,monospace;white-space:nowrap;min-width:6ch;text-align:right}
+#mode{font-size:14px;color:#09665e;font-weight:750;letter-spacing:.05em}
+h2{font-size:1.23rem;line-height:1.35;margin:6px 0 14px}
+.rule{border:1px solid #d6e1e6;border-radius:14px;background:white;padding:14px 16px;margin-bottom:10px}
+.rule p{font-size:15px;color:#415c69;margin:5px 0 0}
+.rule strong{font-size:14px;color:#086359}
+.rule .miss{color:#9b400b}
+#why{padding:8px 2px}
+#options{display:grid;gap:8px}
+#options button{text-align:left}
+#options .chosen{border:2px solid #105c75;color:#10354a;background:#e6f3f9}
+#next{background:#08675f;color:white;border-color:transparent;width:100%;margin-top:12px}
+#next:hover{background:#074d48}
+#reset{margin:0 auto;display:block;font-size:14px}
+footer{font-size:14px}
+footer a{display:inline-block;padding:10px 0}
+[hidden]{display:none!important}
+@media(max-width:690px){
+.grid{grid-template-columns:1fr;gap:14px;margin:15px 0}
+svg{max-height:255px}
+figure{padding:12px}
+header span{display:block;margin:0}
+#intro{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><b>VnRobo</b><span>Walk to Grasp</span></div><button id="lang" lang="en">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="grid">
+<section>
+<figure>
+<figcaption class="row"><span id="map"></span><span id="coords"></span></figcaption>
+<svg id="plot" viewBox="-165 -165 330 330" role="img">
+<defs><pattern id="lines" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" fill="none" stroke="#39596b" stroke-width="1.3"/></pattern></defs>
+<rect x="-150" y="-150" width="300" height="300" fill="url(#lines)"/>
+<path stroke="#7190a0" d="M-150 0H150M0 -150V150"/>
+<g id="zones">
+<rect x="-100" y="-100" width="200" height="200" fill="#ffbd66" fill-opacity=".10" stroke="#ffc474" stroke-width="2" stroke-dasharray="6 4"/>
+<circle r="100" fill="#64e2c2" fill-opacity=".12" stroke="#64e2c2" stroke-width="2.5"/>
+</g>
+<text x="136" y="-8">X</text><text x="7" y="-137">Y</text>
+<text x="105" y="17">10</text><text x="-128" y="17">−10</text>
+<text x="6" y="-105">10</text><text x="6" y="116">−10</text>
+<path id="vector" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/>
+<circle r="4" fill="#fff"/>
+<circle id="dot" r="8" fill="#f4674d" stroke="#fff" stroke-width="3"/>
+</svg>
+<div class="legend"><span><i id="square"></i><b id="axisTag"></b></span><span><i id="circle"></i><b id="radialTag"></b></span></div>
+</figure>
+<div id="controls">
+<label>X<input id="x" type="range" min="-14" max="14" value="8"><output id="dx" for="x"></output></label>
+<label>Y<input id="y" type="range" min="-14" max="14" value="8"><output id="dy" for="y"></output></label>
+<button id="reset"></button>
+</div>
+</section>
+<section>
+<div id="mode"></div><h2 id="question" tabindex="-1"></h2>
+<div id="options"></div>
+<div id="feedback" aria-live="polite" aria-atomic="true">
+<p id="verdict"></p>
+<div id="rules">
+<div class="rule"><div class="row"><b id="axes"></b><strong id="a"></strong></div><p id="ax"></p></div>
+<div class="rule"><div class="row"><b id="radius"></b><strong id="r"></strong></div><p id="dist"></p></div>
+</div>
+<p id="why"></p>
+</div>
+<button id="next"></button>
+</section>
+</div>
+<footer><p id="note"></p><a id="lesson" rel="noreferrer"></a></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const put = (id, value) => { el(id).textContent = value; };
+let en = navigator.language.startsWith('en');
+const t = (vi, english) => en ? english : vi;
+const trials = [[-6,8], [10,-1], [-11,0], [7,-7], [-9,-6]];
+let step = -1;
+const answers = [];
+const x = el('x'), y = el('y'), plot = el('plot');
+function grade(a, b) {
+  if (Math.max(Math.abs(a), Math.abs(b)) > 10) return 3;
+  return a*a + b*b <= 100 ? 0 : 1;
+}
+function point(a, b) {
+  x.value = a;
+  y.value = b;
+  draw();
+}
+function status(id, ok) {
+  put(id, ok ? t('Đạt','Pass') : t('Trượt','Fail'));
+  el(id).classList.toggle('miss', !ok);
+}
+function draw() {
+  const a = x.valueAsNumber, b = y.valueAsNumber;
+  const outcome = grade(a,b);
+  const quiz = step >= 0, answered = answers.length > step;
+  const done = step === trials.length - 1 && answered;
+  const score = answers.filter((answer,i) => answer === grade(...trials[i])).length;
+  const tally = answers.length ? ' · '+t('Đúng ','Correct ')+score+'/'+answers.length : '';
+  const coords = '(' + a + ', ' + b + ') mm';
+  put('coords', coords);
+  put('dx', a+' mm');
+  put('dy', b+' mm');
+  plot.setAttribute('aria-label', el('map').textContent+' '+coords);
+  plot.classList.toggle('edit', !quiz);
+  el('dot').setAttribute('cx', 10*a);
+  el('dot').setAttribute('cy', -10*b);
+  el('vector').setAttribute('d','M0 0L'+10*a+' '+(-10*b));
+  el('zones').style.visibility = answered ? 'visible' : 'hidden';
+  el('controls').hidden = quiz;
+  el('rules').hidden = !answered;
+  el('options').hidden = !quiz;
+  put('mode', quiz ? t('LƯỢT ','TRIAL ')+(step+1)+'/5'+tally : t('THỬ TRÊN BẢN ĐỒ','EXPLORE THE MAP'));
+  put('question',quiz ? t('Tâm hộp đạt theo cách chấm nào?','Which rule accepts this box centre?') :
+    t('Kéo điểm đỏ hoặc chỉnh X và Y.','Drag the red dot or adjust X and Y.'));
+  const labels = [t('Cả hai','Both rules'),t('Chỉ từng trục','Per axis only'),t('Chỉ bán kính','Radius only'),t('Không cách nào','Neither rule')];
+  [...el('options').children].forEach((button,i) => {
+    button.textContent = labels[i];
+    button.disabled = answered;
+    button.classList.toggle('chosen', answers[step] === i);
+  });
+  put('verdict',quiz && answered ? (answers[step] === outcome ? t('Đúng! ','Correct! ') : t('Đáp án đúng: ','Correct answer: '))+labels[outcome] : '');
+  const distance = Math.sqrt(a*a+b*b);
+  const fmt = distance.toLocaleString(en?'en':'vi',{maximumFractionDigits:2});
+  status('a',outcome !== 3);
+  status('r',outcome === 0);
+  put('axisTag', answered ? el('a').textContent : '');
+  put('radialTag', answered ? el('r').textContent : '');
+  put('ax','|X| = '+Math.abs(a)+' mm · |Y| = '+Math.abs(b)+' mm');
+  put('dist','√('+a*a+' + '+b*b+') '+(Number.isInteger(distance)?'= ':'≈ ')+fmt+' mm');
+  const why = [
+    t('Tâm nằm trong cả hai vùng. Điểm trên biên vẫn đạt.','The centre is in both regions. A point on the boundary counts.'),
+    t('Từng trục đều đạt, nhưng khoảng cách đến tâm đích vượt 10 mm.','Each axis passes, but the distance from the target exceeds 10 mm.'),
+    '',
+    t('Có trục lệch quá 10 mm nên khoảng cách đến tâm cũng vượt 10 mm.','One axis exceeds 10 mm, so the distance from the centre must exceed 10 mm too.')
+  ];
+  put('why', answered ? why[outcome] : '');
+  if (done) put('why',why[outcome]+' '+t('Bạn chấm đúng ','You scored ')+score+'/5. '+
+    t('Hình tròn nằm trọn trong hình vuông nên không có lượt nào chỉ đạt theo bán kính.','The circle fits inside the square, so a radius-only pass is impossible.'));
+  el('next').hidden = !answered;
+  put('next',done ? t('Trở lại bản đồ','Back to map') : quiz ? t('Lượt tiếp theo','Next trial') : t('Thử sức với 5 lượt','Try 5 placements'));
+}
+function render() {
+  document.documentElement.lang = en?'en':'vi';
+  put('lang',t('English','Tiếng Việt'));
+  el('lang').lang = en?'vi':'en';
+  put('title',t('Cùng 10 mm, sao kết quả khác nhau?','Same 10 mm, different verdicts?'));
+  document.title = el('title').textContent+' · VnRobo';
+  put('intro',t('Chấm tâm hộp sau khi tay rút. Hình vuông cho phép lệch tối đa 10 mm trên mỗi trục. Hình tròn giới hạn khoảng cách đến tâm đích ở 10 mm.',
+    'Score the box centre after the hand withdraws. The square allows up to 10 mm on each axis. The circle allows up to 10 mm from the target centre.'));
+  put('map',t('Tâm hộp','Box centre'));
+  put('square',t('Từng trục','Per axis'));
+  put('circle',t('Bán kính','Radius'));
+  put('axes',t('Theo từng trục','Per axis'));
+  put('radius',t('Theo bán kính','Radius'));
+  put('reset',t('Về điểm (8, 8)','Reset to (8, 8)'));
+  put('note',t('Dữ liệu giả lập. Bài này chỉ xét vị trí trên mặt phẳng. Giả sử hộp đã đứng yên, đúng hướng và không có người hỗ trợ.',
+    'Synthetic data. This exercise only tests planar position. Assume a stable box, correct orientation and no human help.'));
+  put('lesson',t('Đọc bài 9 khi có mạng ↗','Online reading · Part 9 on measuring box pose ↗'));
+  el('lesson').href='https://vnrobo.com'+t('','/en')+'/blog/wbm-walk-to-grasp-9-precision-placement';
+  draw();
+}
+for (let i=0;i<4;i++) {
+  const button = document.createElement('button');
+  button.onclick = () => {
+    if (step !== answers.length) return;
+    answers.push(i);
+    draw();
+    el('next').focus({preventScroll:true});
+    el('next').scrollIntoView({block:'nearest'});
+  };
+  el('options').append(button);
+}
+el('next').onclick = () => {
+  if (++step === trials.length) {
+    step = -1;
+    answers.length = 0;
+  }
+  point(...(trials[step] || [8,8]));
+  el('map').scrollIntoView({block:'nearest'});
+  el('question').focus({preventScroll:true});
+};
+el('lang').onclick = () => { en = !en; render(); };
+el('reset').onclick = () => point(8,8);
+x.oninput = y.oninput = draw;
+function move(event) {
+  if (step >= 0) return;
+  const pos = new DOMPoint(event.clientX,event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+  point(Math.round(pos.x/10),Math.round(-pos.y/10));
+}
+plot.onpointerdown = event => {
+  if (step >= 0 || !event.isPrimary || event.button !== 0) return;
+  plot.setPointerCapture(event.pointerId);
+  move(event);
+};
+plot.onpointermove = event => { if (plot.hasPointerCapture(event.pointerId)) move(event); };
+render();
+</script>
+</body>
+</html>

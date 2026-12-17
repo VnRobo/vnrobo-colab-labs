@@ -30,6 +30,8 @@ WALK_GUIDE = """Walk to Grasp · 15 phút
 3. Giải nén rồi mở walk-score.html trong trình duyệt có JavaScript.
    Nhập sáu lựa chọn và bấm Chấm bài. Chọn So sánh giới hạn.
 4. Giữ 10 mm, đổi 11° thành 12°. Giải thích vì sao có lượt đổi kết quả.
+Thử thêm: mở walk-target.html và kéo tâm hộp. Nếu X và Y cùng lệch 8 mm,
+hộp có nằm trong bán kính 10 mm không? Dự đoán kết quả của 5 lượt mới.
 Không có máy? Khoanh lượt đổi kết quả trên giấy. Dữ liệu giả lập.
 
 Walk to Grasp · 15 minutes
@@ -38,6 +40,8 @@ Walk to Grasp · 15 minutes
 3. Extract the files. Open walk-score.html in a browser with JavaScript.
    Choose English, enter six decisions, select Check answers, then Compare limits.
 4. Keep 10 mm and move from 11° to 12°. Explain what made a result change.
+Optional: open walk-target.html and drag the box centre. If X and Y are both
+8 mm off, is the centre within a 10 mm radius? Predict five new placements.
 On paper, circle the trial whose outcome changes. All data is synthetic.
 """
 WALK_TEACHER = """Walk to Grasp · Hướng dẫn đứng lớp / Instructor notes
@@ -70,10 +74,10 @@ def bundle(*, teacher):
 
 def walk_bundle(*, teacher):
     return _pack(teacher=teacher, lab="walk-score.html", prefix="walk",
-                 guide=WALK_GUIDE, instructions=WALK_TEACHER, tool="walk-votes.html")
+                 guide=WALK_GUIDE, instructions=WALK_TEACHER, tool="walk-votes.html", extra="walk-target.html")
 
 
-def _pack(*, teacher, lab, prefix, guide, instructions, tool):
+def _pack(*, teacher, lab, prefix, guide, instructions, tool, extra=None):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         def add(name, content):
@@ -85,6 +89,8 @@ def _pack(*, teacher, lab, prefix, guide, instructions, tool):
 
         add("student/README.txt", guide.encode())
         add(f"student/{lab}", (HERE.parent / lab).read_bytes())
+        if extra:
+            add(f"student/{extra}", (HERE / extra).read_bytes())
         if teacher:
             add(tool, (HERE / tool).read_bytes())
             add("README.txt", (instructions + guide).encode())
