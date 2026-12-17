@@ -18,6 +18,12 @@
 
 ### Dạy trong 15 phút · 15-minute classroom activity
 
+[**Gói học viên · Student ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-student.zip) · [**Gói giáo viên · Teacher ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-teacher.zip)
+
+Giải nén để dùng ngoại tuyến. Gói học viên gồm bài HTML và phiếu A4 song ngữ. Gói giáo viên có thêm hướng dẫn và đáp án riêng. Chỉ phát thư mục `student` sau khi thảo luận theo cặp.
+
+Extract before use. The student pack includes the offline lab and A4 sheets in Vietnamese and English. The teacher pack adds a lesson plan and separate answer keys. Share only the `student` folder after pair discussion.
+
 | A4 · PDF | Tiếng Việt | English |
 | --- | --- | --- |
 | 01 | [Phiếu học viên](classroom/walk-student-vi.pdf) | [Student sheet](classroom/walk-student-en.pdf) |

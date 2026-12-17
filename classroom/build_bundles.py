@@ -24,7 +24,52 @@ Share only the student folder with learners. Keep the teacher keys separate.
 """
 
 
+WALK_GUIDE = """Walk to Grasp · 15 phút
+1. Chọn phiếu walk-student-vi.pdf. Đánh giá sáu lượt đặt hộp ở 10 mm và 5°.
+2. So sánh với bạn cùng nhóm. Khi nào hai số đo vẫn chưa đủ để kết luận?
+3. Giải nén rồi mở walk-score.html trong trình duyệt có JavaScript.
+   Nhập sáu lựa chọn và bấm Chấm bài. Chọn So sánh giới hạn.
+4. Giữ 10 mm, đổi 11° thành 12°. Giải thích vì sao có lượt đổi kết quả.
+Không có máy? Khoanh lượt đổi kết quả trên giấy. Dữ liệu giả lập.
+
+Walk to Grasp · 15 minutes
+1. Use walk-student-en.pdf. Grade six placements at 10 mm and 5°.
+2. Compare in pairs. When are two measurements insufficient to decide?
+3. Extract the files. Open walk-score.html in a browser with JavaScript.
+   Choose English, enter six decisions, select Check answers, then Compare limits.
+4. Keep 10 mm and move from 11° to 12°. Explain what made a result change.
+On paper, circle the trial whose outcome changes. All data is synthetic.
+"""
+WALK_TEACHER = """Walk to Grasp · Hướng dẫn đứng lớp / Instructor notes
+
+In phiếu trong student và giữ đáp án trong teacher. Sau phần thảo luận
+theo cặp, chỉ chia sẻ thư mục student để cả lớp tự kiểm tra.
+0–3 phút   Thống nhất cách đo sau khi tay rời hộp.
+3–9 phút   Chấm riêng rồi thảo luận theo cặp.
+9–15 phút  So sánh hai giới hạn góc. Phân biệt điểm người chấm với số lượt robot đạt.
+Trao đổi về lớp học khi có mạng: https://vnrobo.com/contact?interest=classes-projects#name
+
+Print the sheets in student. Keep the keys in teacher.
+Share only the student folder after pair discussion so learners can self-check.
+0–3 min    Agree on how to measure after the hand withdraws.
+3–9 min    Grade individually and compare in pairs.
+9–15 min   Compare angle limits. Separate grading accuracy from robot success.
+Discuss a class when online: https://vnrobo.com/en/contact?interest=classes-projects#name
+
+"""
+
+
 def bundle(*, teacher):
+    return _pack(teacher=teacher, lab="g1-sampling.html", prefix="sampling",
+                 guide=GUIDE, instructions=TEACHER, session=True)
+
+
+def walk_bundle(*, teacher):
+    return _pack(teacher=teacher, lab="walk-score.html", prefix="walk",
+                 guide=WALK_GUIDE, instructions=WALK_TEACHER, session=False)
+
+
+def _pack(*, teacher, lab, prefix, guide, instructions, session):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         def add(name, content):
@@ -34,14 +79,15 @@ def bundle(*, teacher):
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, content)
 
-        add("student/README.txt", GUIDE.encode())
-        add("student/g1-sampling.html", (HERE.parent / "g1-sampling.html").read_bytes())
+        add("student/README.txt", guide.encode())
+        add(f"student/{lab}", (HERE.parent / lab).read_bytes())
         if teacher:
-            add("session.html", (HERE / "session.html").read_bytes())
-            add("README.txt", (TEACHER + GUIDE).encode())
+            if session:
+                add("session.html", (HERE / "session.html").read_bytes())
+            add("README.txt", (instructions + guide).encode())
         for role in ("student", "teacher") if teacher else ("student",):
             for language in ("vi", "en"):
-                pdf = HERE / f"sampling-{role}-{language}.pdf"
+                pdf = HERE / f"{prefix}-{role}-{language}.pdf"
                 add(f"{role}/{pdf.name}", pdf.read_bytes())
     return data.getvalue()
 
@@ -49,3 +95,4 @@ def bundle(*, teacher):
 if __name__ == "__main__":
     for role in ("student", "teacher"):
         (HERE / f"g1-{role}.zip").write_bytes(bundle(teacher=role == "teacher"))
+        (HERE / f"walk-{role}.zip").write_bytes(walk_bundle(teacher=role == "teacher"))
