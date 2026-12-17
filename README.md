@@ -21,8 +21,10 @@
 [**Gói học viên · Student ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-student.zip) · [**Gói giáo viên · Teacher ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-teacher.zip)
 
 Giải nén để dùng ngoại tuyến. Gói học viên gồm bài HTML và phiếu A4 song ngữ. Trong gói giáo viên, mở `walk-votes.html` để đếm phiếu Đạt ở 10 mm và 5°, tìm lượt dễ nhầm và soạn yêu cầu hỗ trợ lớp. Giữ riêng đáp án. Chỉ phát thư mục `student` sau khi thảo luận theo cặp.
+Sau khi thảo luận, hỏi lại cùng nhóm về lượt dễ nhầm. Nhập số phiếu Đạt lần hai để so sánh số phiếu đúng. Giữ nguyên số liệu lần đầu.
 
 Extract before use. The student pack includes the offline lab and A4 sheets in Vietnamese and English. Open `walk-votes.html` in the teacher pack to tally Pass votes at 10 mm and 5°, identify common mistakes and draft a class request. Keep the keys separate. Share only the `student` folder after pair discussion.
+After discussion, repeat a difficult trial with the same group. Enter the new Pass count to compare correct votes. Leave the first round unchanged.
 
 | A4 · PDF | Tiếng Việt | English |
 | --- | --- | --- |
