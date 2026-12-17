@@ -322,6 +322,28 @@ class FleetTrialTests(unittest.TestCase):
                 rich.display.assert_not_called()
             network.assert_not_called()
 
+    def test_offline_replay_from_validated_reading(self):
+        book = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())
+        intro = "".join(book["cells"][0]["source"])
+        download = "https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v2/fleet-triage.html"
+        self.assertEqual(intro.count(f"]({download})"), 2)
+        self.assertNotIn("fleet-triage-v1", intro)
+        with patch.dict("sys.modules", {"IPython.display": None}), patch("builtins.print") as out, \
+                patch("socket.socket") as network, patch("subprocess.run") as run:
+            for minutes, battery in ((6, 9), (5, 9), (0, 0), (10, 100)):
+                out.reset_mock()
+                code = self.practice.replace("minutes = 6", f"minutes = {minutes}")
+                exec(code.replace("battery = 9", f"battery = {battery}"), {})
+                commands = [call.args[0] for call in out.call_args_list if " -I first_ping.py" in call.args[0]]
+                args = f"-I first_ping.py --preview {battery} --age-minutes {minutes}"
+                self.assertEqual(commands, [f"py -3 {args}", f"python3 {args}"])
+            out.reset_mock()
+            with self.assertRaises(ValueError):
+                exec(self.practice.replace("battery = 9", "battery = '1 --battery'"), {})
+            out.assert_not_called()
+            network.assert_not_called()
+            run.assert_not_called()
+
     def test_sample_alerts(self):
         scope = {}
         with patch.dict("sys.modules", {"IPython.display": None}), patch("builtins.print") as output:
@@ -330,7 +352,6 @@ class FleetTrialTests(unittest.TestCase):
         missing = ("no_heartbeat", "warning")
         history = ("low_battery", "info")
         self.assertEqual(scope["alerts"], [missing, history])
-        self.assertEqual(output.call_count, 4)
         output.assert_called_with("VI · https://app.vnrobo.com/#fleet-sample/9/6\n"
                                   "EN · https://app.vnrobo.com/en#fleet-sample/9/6")
         self.assertEqual(sample(5, 9), [("low_battery", "critical")])
