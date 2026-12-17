@@ -32,7 +32,7 @@ class BundleTest(unittest.TestCase):
     def test_walk_classroom_downloads(self):
         from classroom.build_bundles import walk_bundle
 
-        student = {"student/README.txt", "student/walk-score.html",
+        student = {"student/README.txt", "student/walk-score.html", "student/walk-target.html",
                    "student/walk-student-vi.pdf", "student/walk-student-en.pdf"}
         teacher = {"README.txt", "walk-votes.html", "teacher/walk-teacher-vi.pdf", "teacher/walk-teacher-en.pdf"}
         for role in ("student", "teacher"):
@@ -48,6 +48,9 @@ class BundleTest(unittest.TestCase):
                         if name.endswith(".pdf"):
                             self.assertEqual(archive.read(name), (HERE / Path(name).name).read_bytes())
                     guide = archive.read("student/README.txt").decode()
+                    self.assertEqual(archive.read("student/walk-target.html"),
+                                     (HERE / "walk-target.html").read_bytes())
+                    self.assertIn("walk-target.html", guide)
                     for text in ("10 mm", "11°", "12°", "Chấm bài", "Check answers"):
                         self.assertIn(text, guide)
                     self.assertNotIn("teacher", guide)
