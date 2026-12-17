@@ -1,3 +1,5 @@
+[Mở bản 2 để thử lại trong Fleet và Python · Replay in Fleet and Python with v2](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-triage-v2)
+
 [**Tải bài ngoại tuyến · Download the offline lab**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-triage-v1/fleet-triage.html) · `fleet-triage.html`
 
 ### Tiếng Việt

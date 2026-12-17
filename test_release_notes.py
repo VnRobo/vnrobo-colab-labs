@@ -26,12 +26,12 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertEqual(anchors.count(jump), 1, jump)
 
     def test_download_identity(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "fleet-triage", "walk-score", "walk-score-v2"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "fleet-triage", "fleet-triage-v2", "walk-score", "walk-score-v2"):
             with self.subTest(lab=lab):
                 tag = lab if lab.endswith(("-v2", "-v3")) else lab + "-v1"
                 page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
                 filename = lab.removesuffix("-v2").removesuffix("-v3") + ".html"
-                folder = ROOT / "releases/v1" if lab in ("fleet-battery", "g1-sampling", "g1-class", "walk-score") else ROOT
+                folder = ROOT / "releases/v1" if lab in ("fleet-triage", "fleet-battery", "g1-sampling", "g1-class", "walk-score") else ROOT
                 if lab == "fleet-battery-v2":
                     folder = ROOT / "releases/v2"
                 digest = hashlib.sha256((folder / filename).read_bytes()).hexdigest()
@@ -72,7 +72,7 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertLess(followup.index("#pricing"), followup.index("fleet-quote"))
 
     def test_localized_destinations(self):
-        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "walk-score", "walk-score-v2", "fleet-triage"):
+        for lab in ("g1-class", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3", "g1-sampling", "g1-sampling-v2", "walk-score", "walk-score-v2", "fleet-triage", "fleet-triage-v2"):
             tag = lab if lab.endswith(("-v2", "-v3")) else lab + "-v1"
             page = (ROOT / "releases" / (tag + ".md")).read_text(encoding="utf-8")
             vi, en = page.split("### Tiếng Việt")[1].split("### English")
@@ -80,10 +80,12 @@ class ReleaseNotesTest(unittest.TestCase):
                 with self.subTest(lab=lab, language=language):
                     links = re.findall(r"\]\(([^)]+)\)", section)
                     contact = f"https://vnrobo.com{prefix}/contact"
-                    if lab in ("fleet-triage", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3"):
+                    if lab in ("fleet-triage", "fleet-triage-v2", "fleet-battery", "fleet-battery-v2", "fleet-battery-v3"):
                         if lab in ("fleet-battery", "fleet-triage"):
                             self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v2")
-                        if lab == "fleet-triage":
+                        if lab == "fleet-triage-v2":
+                            self.assertEqual(links.pop(0), f"https://github.com/{REPO}/releases/tag/fleet-battery-v3")
+                        if lab in ("fleet-triage", "fleet-triage-v2"):
                             self.assertEqual(links[2:4], [
                                 "https://app.vnrobo.com" + (prefix or "/") + "#pricing",
                                 f"https://colab.research.google.com/github/{REPO}/blob/main/fleet_trial.ipynb#scrollTo=fleet-shift",
@@ -91,6 +93,7 @@ class ReleaseNotesTest(unittest.TestCase):
                             del links[2:4]
                         scenarios = {
                             "fleet-triage": ("9/5", "9/6"),
+                            "fleet-triage-v2": ("9/5", "9/6"),
                             "fleet-battery": ("9/6", "9/0"),
                             "fleet-battery-v2": ("9/6", "45/0"),
                             "fleet-battery-v3": ("9/5", "9/6"),
