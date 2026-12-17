@@ -2,6 +2,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const path = require('node:path')
+const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
 const url = pathToFileURL(path.resolve(process.argv[2] || 'classroom/walk-target.html')).href
 
@@ -63,6 +64,8 @@ const url = pathToFileURL(path.resolve(process.argv[2] || 'classroom/walk-target
       for (const perfect of [false,true]) {
         for (const [i,choice] of [0,1,3,0,1].entries()) {
           await p.click('#next')
+          assert.equal(await p.isVisible('#recap'),false)
+          assert.equal(await p.locator('#rows li').count(),0)
           assert.equal(await text('axisTag'),'')
           assert.equal(await text('radialTag'),'')
           assert.equal(await p.isVisible('#rules'),false)
@@ -83,13 +86,66 @@ const url = pathToFileURL(path.resolve(process.argv[2] || 'classroom/walk-target
           await fits()
         }
         assert((await text('why')).includes(perfect?'5/5':'0/5'))
+        await p.click('#reviewJump')
+        assert.equal(await p.locator('#rows li').count(),5)
+        assert.equal(await p.locator('#rows .wrong').count(),perfect?0:5)
+        const expected = perfect?'5/5':'0/5'
+        assert((await text('recapTitle')).endsWith(expected))
+        const original = await text('rows')
+        assert(original.includes('X² + Y² = 100 mm²'))
+        assert(original.includes('101 > 100 mm²'))
+        assert(original.includes('98 < 100 mm²'))
+        await p.click('#lang')
+        assert.notEqual(await text('rows'),original)
+        assert((await text('recapTitle')).endsWith(expected))
+        await p.click('#lang')
+        assert.equal(await text('rows'),original)
+        await p.click('#reviewJump')
+        await fits()
+        if (process.env.SHOTS && !perfect) {
+          const prefix = path.join(process.env.SHOTS,'recap-'+width)
+          await p.locator('#recap').screenshot({path:prefix+'.png'})
+          await p.pdf({path:prefix+'.pdf',format:'A4',preferCSSPageSize:true})
+        }
+        const [download] = await Promise.all([p.waitForEvent('download',{timeout:5000}),p.click('#save')])
+        assert.equal(download.suggestedFilename(),'walk-target-'+locale+'.txt')
+        const raw = fs.readFileSync(await download.path(),'utf8')
+        assert(raw.includes(expected))
+        assert(raw.includes(await text('hint')))
+        assert((await text('hint')).includes(perfect ? (vi?'Thử thách':'Extra challenge') : '1.'))
+        assert(!/https?:|file:|@|\uFFFD/.test(raw))
+        assert.equal(raw.split('X² + Y² = ').length,6)
+        for(const line of await p.locator('#rows li b, #rows li p').allTextContents()) assert(raw.includes(line))
         if (perfect && process.env.SHOTS) await p.screenshot({path:path.join(process.env.SHOTS,'score-'+width+'.png'),fullPage:true})
         await p.click('#next')
         assert.equal(await text('coords'),'(8, 8) mm')
         assert.equal(await p.isVisible('#controls'),true)
+        await p.locator('#rows button').nth(1).click()
+        assert.equal(await text('coords'),'(10, -1) mm')
+        await p.locator('#y').press('ArrowRight')
+        assert.equal(await text('radialTag'),pass)
+        assert.equal(await text('rows'),original)
+        if (perfect) {
+          await p.click('#clearReport')
+          assert.equal(await p.isVisible('#recap'),false)
+          assert.equal(await p.locator('#rows li').count(),0)
+          assert.equal(await p.isVisible('#reviewJump'),false)
+          assert.equal(await p.locator('#recapTitle').textContent(),'')
+          assert.equal(await p.locator('#hint').textContent(),'')
+        }
       }
+      for (const answer of [0,0,3,2,1]) {
+        await p.click('#next')
+        await p.locator('#options button').nth(answer).click()
+      }
+      assert((await text('recapTitle')).endsWith('3/5'))
+      assert((await text('hint')).includes('2.'))
+      assert.deepEqual(await p.locator('#rows .wrong').allTextContents().then(rows=>rows.map(v=>v.match(/\d/)[0])),['2','4'])
+      await p.reload()
+      assert.equal(await p.isVisible('#recap'),false)
+      assert.equal(await p.locator('#rows li').count(),0)
       assert.deepEqual(errors,[])
-      console.log(locale,width,'841 positions, pointer, keyboard, 0/5 and 5/5, offline OK')
+      console.log(locale,width,'841 positions, pointer, keyboard, 0/5, 3/5, 5/5, local review and download offline OK')
       await ctx.close()
     }
   } finally { await browser.close() }
