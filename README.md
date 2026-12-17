@@ -20,9 +20,9 @@
 
 [**Gói học viên · Student ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-student.zip) · [**Gói giáo viên · Teacher ZIP**](https://raw.githubusercontent.com/VnRobo/vnrobo-colab-labs/main/classroom/walk-teacher.zip)
 
-**Thử thêm trong cả hai gói** · Mở `student/walk-target.html`. Kéo tâm hộp trên bản đồ để so sánh giới hạn 10 mm theo từng trục và theo bán kính, rồi tự chấm 5 lượt mới.
+**Thử thêm trong cả hai gói** · Mở `student/walk-target.html`. Kéo tâm hộp trên bản đồ để so sánh giới hạn 10 mm theo từng trục và theo bán kính, rồi tự chấm 5 lượt mới. Chọn **Xem phiếu tự chấm** để xem lại điểm sai trên bản đồ, tải phiếu .txt hoặc in một trang A4. Phiếu không tự gửi đi.
 
-**Bonus in both ZIPs** · Open `student/walk-target.html`. Drag the box centre to compare a 10 mm limit per axis with a 10 mm radius, then predict five new placements.
+**Bonus in both ZIPs** · Open `student/walk-target.html`. Drag the box centre to compare a 10 mm limit per axis with a 10 mm radius, then predict five new placements. Select **Review my answers** to revisit mistakes on the map, save a .txt report or print one A4 page. No answers are sent automatically.
 
 Giải nén để dùng ngoại tuyến. Gói học viên gồm bài HTML và phiếu A4 song ngữ. Trong gói giáo viên, mở `walk-votes.html` để đếm phiếu Đạt ở 10 mm và 5°, tìm lượt dễ nhầm và soạn yêu cầu hỗ trợ lớp. Giữ riêng đáp án. Chỉ phát thư mục `student` sau khi thảo luận theo cặp.
 Sau khi thảo luận, hỏi lại cùng nhóm về lượt dễ nhầm. Nhập số phiếu Đạt lần hai để so sánh số phiếu đúng. Giữ nguyên số liệu lần đầu.

@@ -32,6 +32,8 @@ WALK_GUIDE = """Walk to Grasp · 15 phút
 4. Giữ 10 mm, đổi 11° thành 12°. Giải thích vì sao có lượt đổi kết quả.
 Thử thêm: mở walk-target.html và kéo tâm hộp. Nếu X và Y cùng lệch 8 mm,
 hộp có nằm trong bán kính 10 mm không? Dự đoán kết quả của 5 lượt mới.
+Chọn Xem phiếu tự chấm để thử lại từng điểm trên bản đồ và tải phiếu .txt
+hoặc in một trang A4. Lưu trước khi làm bài mới hoặc đóng trang.
 Không có máy? Khoanh lượt đổi kết quả trên giấy. Dữ liệu giả lập.
 
 Walk to Grasp · 15 minutes
@@ -42,6 +44,8 @@ Walk to Grasp · 15 minutes
 4. Keep 10 mm and move from 11° to 12°. Explain what made a result change.
 Optional: open walk-target.html and drag the box centre. If X and Y are both
 8 mm off, is the centre within a 10 mm radius? Predict five new placements.
+Select Review my answers to revisit a point on the map and save a .txt report
+or print one A4 page. Save it before starting again or closing the page.
 On paper, circle the trial whose outcome changes. All data is synthetic.
 """
 WALK_TEACHER = """Walk to Grasp · Hướng dẫn đứng lớp / Instructor notes

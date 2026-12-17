@@ -62,6 +62,33 @@ figure{padding:12px}
 header span{display:block;margin:0}
 #intro{font-size:15px}
 }
+#reviewJump{width:100%;margin-top:10px}
+#recap{margin:24px 0;padding:clamp(12px,3vw,24px);background:white;border:1px solid #ccd9de;border-radius:18px}
+#recap h2{margin:0}
+#recap .row{flex-wrap:wrap}
+#recap ol{list-style:none;padding:0}
+#recap li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 14px;padding:13px 0;border-top:1px solid #dae4e9}
+#recap li p{margin:0;grid-column:1}
+#recap li button{grid-column:2;grid-row:1/4}
+#recap .right{color:#086359}
+#recap .wrong{color:#97400c}
+#hint{padding:10px 12px;background:#e9f6f3;border-left:3px solid #08675f}
+#privacy{font-size:14px;color:#445e6c}
+#export{justify-content:start}
+@media(max-width:550px){
+#recap li{display:block}
+#recap li p{margin:4px 0}
+#recap li button{margin-top:6px}
+}
+@page{size:A4;margin:15mm}
+@media print{
+body{background:white;color:black;font:11pt/1.35 system-ui,sans-serif}
+main{padding:0}
+body.has-report .grid,body.has-report h1,body.has-report #intro,button,footer a,#privacy{display:none}
+#recap{padding:0;border:0}
+#recap li{display:block;break-inside:avoid;padding:10pt 0}
+#recap li p{margin:2pt 0}
+}
 </style>
 </head>
 <body>
@@ -106,9 +133,20 @@ header span{display:block;margin:0}
 </div>
 <p id="why"></p>
 </div>
+<button id="reviewJump" hidden></button>
 <button id="next"></button>
 </section>
 </div>
+<section id="recap" hidden aria-labelledby="recapTitle">
+<h2 id="recapTitle" tabindex="-1"></h2>
+<p id="criteria"></p>
+<p id="hint"></p>
+<ol id="rows"></ol>
+<div id="export" class="row">
+<button id="save"></button><button id="printReport"></button><button id="clearReport"></button>
+</div>
+<p id="privacy"></p>
+</section>
 <footer><p id="note"></p><a id="lesson" rel="noreferrer"></a></footer>
 </main>
 <script>
@@ -120,6 +158,110 @@ const t = (vi, english) => en ? english : vi;
 const trials = [[-6,8], [10,-1], [-11,0], [7,-7], [-9,-6]];
 let step = -1;
 const answers = [];
+let completed = null;
+function labels() {
+  return [t('Cả hai','Both rules'),t('Chỉ từng trục','Per axis only'),t('Chỉ bán kính','Radius only'),t('Không cách nào','Neither rule')];
+}
+function explore(a,b) {
+  step = -1;
+  answers.length = 0;
+  point(a,b);
+  el('map').scrollIntoView({block:'start'});
+  x.focus({preventScroll:true});
+}
+function reportLines() {
+  const options = labels();
+  const score = completed.filter((value,i) => value === grade(...trials[i])).length;
+  const rows = trials.map(([a,b],i) => {
+    const actual = grade(a,b);
+    const correct = completed[i] === actual;
+    const squared = a*a+b*b;
+    const relation = squared > 100 ? ' > 100' : squared < 100 ? ' < 100' : '';
+    return {
+      correct,
+      title: t('Lượt ','Trial ')+(i+1)+' · ('+a+', '+b+') mm · '+(correct ? t('Đúng','Correct') : t('Sai','Incorrect')),
+      choice: t('Bạn chọn “','You chose “')+options[completed[i]]+'” · '+t('Đáp án “','Answer “')+options[actual]+'”',
+      proof: t('Độ lệch lớn nhất ','Largest axis error ')+Math.max(Math.abs(a),Math.abs(b))+' mm · '+
+        'X² + Y² = '+squared+relation+' mm²'
+    };
+  });
+  const missed = rows.findIndex(row => !row.correct);
+  const prompts = [
+    t('Điểm nằm đúng trên đường tròn có được tính không?', 'Does a point exactly on the circle count?'),
+    t('Giữ X ở 10 mm và đưa Y về 0. Quy tắc nào đổi kết quả?', 'Keep X at 10 mm and move Y to zero. Which verdict changes?'),
+    t('Nếu Y bằng 0, X phải giảm độ lệch bao nhiêu để chạm biên?', 'With Y at zero, how much must the X error shrink to reach the boundary?'),
+    t('Giữ X ở 7 mm và đổi Y thành −8 mm. Điểm ra khỏi vùng nào?', 'Keep X at 7 mm and change Y to −8 mm. Which region does the point leave?'),
+    t('Giữ X ở −9 mm và đổi Y thành −4 mm. Cả hai quy tắc đã đạt chưa?', 'Keep X at −9 mm and change Y to −4 mm. Does the point now pass both rules?')
+  ];
+  const hint = missed < 0
+    ? t('Thử thách thêm: tìm hai điểm khác nhau chỉ đạt theo từng trục.', 'Extra challenge: find two different points that pass only the per-axis rule.')
+    : t('Xem lại lượt ','Revisit trial ')+(missed+1)+'. '+prompts[missed];
+  return {
+    hint,
+    title: t('Phiếu tự chấm','Placement review')+' · '+score+'/5',
+    criteria: t('Từng trục: |X| và |Y| ≤ 10 mm. Bán kính: X² + Y² ≤ 100 mm².',
+                'Per axis: |X| and |Y| ≤ 10 mm. Radius: X² + Y² ≤ 100 mm².'),
+    rows
+  };
+}
+function renderReport() {
+  document.body.classList.toggle('has-report', !!completed);
+  el('recap').hidden = el('reviewJump').hidden = !completed;
+  el('rows').replaceChildren();
+  if (!completed) {
+    put('recapTitle','');
+    put('hint','');
+    return;
+  }
+  const report = reportLines();
+  put('recapTitle',report.title);
+  put('criteria',report.criteria);
+  put('hint',report.hint);
+  put('reviewJump', t('Xem phiếu tự chấm','Review my answers'));
+  put('save',t('Tải phiếu .txt','Save .txt'));
+  put('printReport',t('In / Lưu PDF','Print / Save PDF'));
+  put('clearReport',t('Xóa phiếu','Clear review'));
+  put('privacy',t('Phiếu chỉ ở trên thiết bị. Hãy lưu trước khi làm bài mới hoặc đóng trang. Xóa phiếu không xóa tệp đã tải.',
+    'Your review stays on this device. Save it before starting again or closing the page. Clearing the review keeps downloaded files.'));
+  report.rows.forEach((row,i) => {
+    const item = document.createElement('li');
+    const title = document.createElement('b');
+    title.className = row.correct ? 'right' : 'wrong';
+    title.textContent = row.title;
+    item.append(title);
+    for (const text of [row.choice,row.proof]) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      item.append(p);
+    }
+    const button = document.createElement('button');
+    button.textContent = t('Xem điểm ','View point ')+(i+1);
+    button.onclick = () => explore(...trials[i]);
+    item.append(button);
+    el('rows').append(item);
+  });
+}
+el('reviewJump').onclick = () => {
+  el('recapTitle').focus({preventScroll:true});
+  el('recapTitle').scrollIntoView({block:'start'});
+};
+el('clearReport').onclick = () => {
+  completed = null;
+  renderReport();
+  explore(8,8);
+};
+el('printReport').onclick = () => window.print();
+el('save').onclick = () => {
+  const report = reportLines();
+  const lines = ['VnRobo · Walk to Grasp', report.title, report.criteria, report.hint, ''];
+  for (const row of report.rows) lines.push(row.title, row.choice, row.proof, '');
+  lines.push(el('note').textContent);
+  const link = document.createElement('a');
+  link.download = 'walk-target-'+(en?'en':'vi')+'.txt';
+  link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/plain;charset=utf-8'}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
 const x = el('x'), y = el('y'), plot = el('plot');
 function grade(a, b) {
   if (Math.max(Math.abs(a), Math.abs(b)) > 10) return 3;
@@ -157,13 +299,13 @@ function draw() {
   put('mode', quiz ? t('LƯỢT ','TRIAL ')+(step+1)+'/5'+tally : t('THỬ TRÊN BẢN ĐỒ','EXPLORE THE MAP'));
   put('question',quiz ? t('Tâm hộp đạt theo cách chấm nào?','Which rule accepts this box centre?') :
     t('Kéo điểm đỏ hoặc chỉnh X và Y.','Drag the red dot or adjust X and Y.'));
-  const labels = [t('Cả hai','Both rules'),t('Chỉ từng trục','Per axis only'),t('Chỉ bán kính','Radius only'),t('Không cách nào','Neither rule')];
+  const options = labels();
   [...el('options').children].forEach((button,i) => {
-    button.textContent = labels[i];
+    button.textContent = options[i];
     button.disabled = answered;
     button.classList.toggle('chosen', answers[step] === i);
   });
-  put('verdict',quiz && answered ? (answers[step] === outcome ? t('Đúng! ','Correct! ') : t('Đáp án đúng: ','Correct answer: '))+labels[outcome] : '');
+  put('verdict',quiz && answered ? (answers[step] === outcome ? t('Đúng! ','Correct! ') : t('Đáp án đúng: ','Correct answer: '))+options[outcome] : '');
   const distance = Math.sqrt(a*a+b*b);
   const fmt = distance.toLocaleString(en?'en':'vi',{maximumFractionDigits:2});
   status('a',outcome !== 3);
@@ -203,6 +345,7 @@ function render() {
   put('lesson',t('Đọc bài 9 khi có mạng ↗','Online reading · Part 9 on measuring box pose ↗'));
   el('lesson').href='https://vnrobo.com'+t('','/en')+'/blog/wbm-walk-to-grasp-9-precision-placement';
   draw();
+  renderReport();
 }
 for (let i=0;i<4;i++) {
   const button = document.createElement('button');
@@ -210,17 +353,23 @@ for (let i=0;i<4;i++) {
     if (step !== answers.length) return;
     answers.push(i);
     draw();
-    el('next').focus({preventScroll:true});
-    el('next').scrollIntoView({block:'nearest'});
+    if (answers.length === trials.length) {
+      completed = answers.slice();
+      renderReport();
+    }
+    const action = el(completed ? 'reviewJump' : 'next');
+    action.focus({preventScroll:true});
+    action.scrollIntoView({block:'nearest'});
   };
   el('options').append(button);
 }
 el('next').onclick = () => {
-  if (++step === trials.length) {
-    step = -1;
-    answers.length = 0;
+  if (step === trials.length-1) return explore(8,8);
+  if (completed) {
+    completed = null;
+    renderReport();
   }
-  point(...(trials[step] || [8,8]));
+  point(...trials[++step]);
   el('map').scrollIntoView({block:'nearest'});
   el('question').focus({preventScroll:true});
 };
