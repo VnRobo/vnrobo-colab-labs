@@ -255,7 +255,7 @@ class FleetTrialTests(unittest.TestCase):
     def test_connect_from_own_terminal(self):
         cells = json.loads(Path(__file__).with_name("fleet_trial.ipynb").read_text())["cells"]
         text = {c["id"]: "".join(c["source"]) for c in cells}
-        self.assertEqual(text["fleet-chart"].count("/releases/tag/fleet-battery-v3)"), 2)
+        self.assertEqual(text["fleet-chart"].count("/releases/tag/fleet-battery-v4)"), 2)
         for page in ["README.md", "BAT-DAU.md"]:
             self.assertIn("https://github.com/VnRobo/vnrobo-agent/blob/main/" + page, text["fleet-connect"])
         self.assertIn("Không nhập token vào Colab", text["fleet-connect"])
@@ -388,6 +388,38 @@ class FleetTrialTests(unittest.TestCase):
                 exec(self.episodes.replace("[20, 10, 9, 45, 19]", "[9, 101]"), scope)
             rich.display.assert_not_called()
             network.assert_not_called()
+
+    def test_trial_threshold_does_not_change_fleet_or_csv(self):
+        for threshold, expected in [(15, (2, 1, 2)), (25, (4, 2, 1)), (30, (4, 2, 1))]:
+            with self.subTest(threshold=threshold), patch.dict("sys.modules", {"IPython.display": None}), \
+                    patch("builtins.print") as output, patch("socket.socket") as network:
+                scope = {}
+                exec(self.practice, scope)
+                exec(self.episodes.replace("trial_limit = 25", f"trial_limit = {threshold}"), scope)
+                self.assertEqual(scope["fleet_summary"], (3, 2, 2))
+                self.assertEqual(scope["trial_summary"], expected)
+                self.assertEqual(scope["fleet_sample"](0, 20), [])
+                self.assertEqual(scope["fleet_sample"](0, 9), [("low_battery", "critical")])
+                output.assert_any_call("batteryLevel", 20, 10, 9, 45, 19, sep="\n")
+                network.assert_not_called()
+
+    def test_trial_boundary_recovery_and_missing_first_alert(self):
+        scope = {}
+        with patch.dict("sys.modules", {"IPython.display": None}), patch("builtins.print") as out:
+            exec(self.practice, scope)
+            exec(self.episodes.replace("[20, 10, 9, 45, 19]", "[30, 100]"), scope)
+            self.assertEqual(scope["trial_summary"], (0, 0, None))
+            self.assertIn("—", str(out.call_args_list))
+        count = scope["battery_episodes"]
+        self.assertEqual(count([25, 24, 25, 23], 25), (2, [(2, 2, 24), (4, 4, 23)]))
+        self.assertEqual(count([19, 20, 19], 25), (3, [(1, 3, 19)]))
+        self.assertEqual(count([29] * 200, 30), (200, [(1, 200, 29)]))
+        for limit in [True, 25.0, "25", 0, 24, 31]:
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                count([20], limit)
+        for invalid in [True, 9.5, -1, 101]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                count([invalid], 15)
 
     def test_battery_episodes_and_csv(self):
         scope = {}
