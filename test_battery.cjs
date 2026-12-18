@@ -19,9 +19,45 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
       await p.goto(file);
       if(lang==='en') await p.click('#lang');
       assert.equal(await p.locator('html').getAttribute('lang'),lang);
+      const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const threshold=p.locator('#threshold');
+      const compare=async(expected)=>{
+        assert.deepEqual(await p.locator('#comparison tbody tr').evaluateAll(
+          tr=>tr.map(r=>[...r.cells].map(c=>c.textContent))),expected);
+      };
+      await compare([['20%','4','1','6'],['25%','5','1','5']]);
+      await threshold.selectOption('30');
+      await compare([['20%','4','1','6'],['30%','6','1','4']]);
+      await p.click('#lang');
+      assert.equal(await threshold.inputValue(),'30');
+      await p.click('#lang');
+      const compareCSV=async nums=>{
+        await p.locator('#file').setInputFiles({name:'private.csv',mimeType:'text/csv',
+          buffer:Buffer.from('batteryLevel\n'+nums.join('\n'))});
+        await p.waitForFunction(n=>document.querySelectorAll('#rows tr').length===n,nums.length);
+        assert.equal(await threshold.inputValue(),'25');
+      };
+      await compareCSV([20,10,9,45]);
+      await compare([['20%','2','1','2'],['25%','3','1','1']]);
+      await fits();
+      if(process.env.SHOTS) await p.locator('#comparison').screenshot({path:path.join(process.env.SHOTS,width+'-compare.png')});
+      await compareCSV([19,20,19,25,24,30,29]);
+      await compare([['20%','2','2','1'],['25%','4','2','1']]);
+      await threshold.selectOption('15');
+      await compare([['20%','2','2','1'],['15%','0','0','—']]);
+      await threshold.selectOption('30');
+      await compare([['20%','2','2','1'],['30%','6','2','1']]);
+      assert.deepEqual(await p.locator('#stats strong').allTextContents(),['0','2','5']);
+      await compareCSV([25,24]);
+      await compare([['20%','0','0','—'],['25%','1','1','2']]);
+      assert.match(await p.textContent('#delta'),/Chỉ ngưỡng thử|Only the trial/);
+      await compareCSV([19,20,19]);
+      await compare([['20%','2','2','1'],['25%','3','1','1']]);
+      await threshold.selectOption('15');
+      await p.click('#reset');
+      assert.equal(await threshold.inputValue(),'25');
       const rows=p.locator('#rows tr');
       assert.equal(await rows.count(),12);
-      const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await fits();
       if(process.env.SHOTS) await p.screenshot({path:path.join(process.env.SHOTS,'battery-'+width+'.png'),fullPage:true});
       const upload=async data=>{
@@ -92,6 +128,7 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
       await p.waitForFunction(()=>document.querySelectorAll('#rows tr').length===1);
       await p.check('#filter');
       assert(await p.isVisible('#empty'));
+      await compare([['20%','0','0','—'],['25%','0','0','—']]);
       await episodes([]);
       assert(await p.isHidden('#episodeList'));
       for(const bad of ['batteryLevel\n9\nsecret','a,b\n3,4','batteryLevel','batteryLevel\n-1','batteryLevel\n101',
@@ -101,6 +138,8 @@ const oracle = process.env.FLEET_ORACLE ? require(process.env.FLEET_ORACLE) :
         if(String(bad).includes('secret')) assert.match(await p.textContent('#alert'),/3/);
         assert.equal(await rows.count(),0);
         assert.equal(await result.textContent(),'');
+        assert.equal(await p.locator('#alternatives tr').count(),0);
+        assert.equal(await p.textContent('#delta'),'');
         assert.equal(await reading.locator('option').count(),0);
         await episodes([]);
         assert.equal(await p.locator('circle').count(),0);

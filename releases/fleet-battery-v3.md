@@ -1,3 +1,5 @@
+[Thử ngưỡng pin khác với bản v4 · Compare thresholds in v4](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v4)
+
 [**Tải trình đọc CSV · Download the offline CSV viewer**](https://github.com/VnRobo/vnrobo-colab-labs/releases/download/fleet-battery-v3/fleet-battery.html)
 
 ### Tiếng Việt

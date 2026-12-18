@@ -180,7 +180,11 @@ The robot may fall. Use only in simulation. Never deploy to hardware. Robot có 
 
 **Three alerts, how many low battery episodes?** [Try five readings in Colab](https://colab.research.google.com/github/VnRobo/vnrobo-colab-labs/blob/main/fleet_trial.ipynb#scrollTo=fleet-runs), then download `battery.csv` from the output and select reading 3 in the viewer below.
 
-[Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v3)
+[Xem biểu đồ và các đợt pin yếu từ CSV](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v4) · [Chart a local CSV and find low battery episodes](https://github.com/VnRobo/vnrobo-colab-labs/releases/tag/fleet-battery-v4)
+
+Thử đổi ngưỡng 20% thành 25% trong bảng mô phỏng. Với mẫu có sẵn, cảnh báo đầu tiên chuyển từ lần đo 6 sang lần đo 5. Fleet vẫn dùng 20%.
+
+Compare 20% with 25% in the simulation. On the sample, the first alert moves from reading 6 to reading 5. Fleet still uses 20%.
 
 Dùng dữ liệu mẫu hoặc CSV của bạn để lọc cảnh báo trên trình duyệt, ngay cả khi ngoại tuyến. Chọn lần đo thứ 8 của mẫu (9%) và so sánh 5:00 với 5:01. CSV không có dấu thời gian nên bạn tự đặt thời gian giả lập.
 

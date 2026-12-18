@@ -61,6 +61,15 @@ footer a{display:inline-block;padding:8px 0;margin-right:18px}
 #replay p{font-size:14px}
 #replay .row{gap:6px}
 #replay button{padding:8px;font-size:15px}
+#comparison{margin-top:18px;padding:14px;border:1px solid #b9cbd9;border-radius:12px}
+#comparison label{display:flex;flex-wrap:wrap;font-weight:600;margin:6px 0}
+#threshold{font:inherit;padding:8px;background:white;color:inherit;border-radius:8px;min-height:44px}
+#comparison table{table-layout:fixed;text-align:center}
+#comparison th,#comparison td{padding:8px 2px;text-align:center;overflow-wrap:anywhere}
+#comparison tbody th{font-weight:700}
+#comparison tbody tr:last-child{background:#e2f6ef;color:#075d59}
+#comparison p{font-size:14px;margin:8px 0 0}
+#comparison thead{position:static}
 </style>
 <main>
 <header><div><b>VnRobo</b> <span> / Fleet Monitor</span></div><button id="lang">English</button></header>
@@ -80,6 +89,18 @@ footer a{display:inline-block;padding:8px 0;margin-right:18px}
 <section id="panel">
 <div class="row"><h2 id="heading"></h2><span id="source" role="status"></span></div>
 <div id="stats"></div>
+<div id="comparison">
+<h2 id="compareTitle"></h2>
+<label><span id="thresholdLabel"></span><select id="threshold">
+<option value="15">15%</option><option value="25" selected>25%</option><option value="30">30%</option>
+</select></label>
+<table aria-labelledby="compareTitle" aria-describedby="compareNote">
+<thead><tr><th id="below"></th><th id="alerts"></th><th id="runs"></th><th id="first"></th></tr></thead>
+<tbody id="alternatives"></tbody>
+</table>
+<p id="delta" role="status" aria-atomic="true"></p>
+<p id="compareNote"></p>
+</div>
 <div id="replay">
 <div class="row"><h2 id="replayTitle"></h2><label><span id="which"></span> <select id="reading"></select></label></div>
 <p id="assumption"></p>
@@ -159,6 +180,35 @@ function rows() {
   el('empty').hidden=!!body.children.length;
   body.closest('.scroll').scrollTop=0;
 }
+function compareThresholds() {
+  const body=el('alternatives');
+  body.replaceChildren();
+  const thresholds=[20,Number(el('threshold').value)];
+  const first=thresholds.map(limit=>{
+    const low=values.map(value=>value<limit);
+    const count=low.filter(Boolean).length;
+    const episodes=low.filter((active,i)=>active && !low[i-1]).length;
+    const start=low.indexOf(true)+1;
+    const row=add(body,'tr','');
+    add(row,'th',limit+'%').scope='row';
+    for (const n of [count,episodes,start||'—']) add(row,'td',n);
+    return start;
+  });
+  const [actual,trial]=first;
+  let message;
+  if (actual===trial) {
+    message=actual?t('Cùng bắt đầu ở lần đo '+actual+'.','Both thresholds trigger at reading '+actual+'.'):
+      t('Không có cảnh báo ở cả hai ngưỡng.','Neither threshold triggers an alert.');
+  } else if (!trial || !actual) {
+    message=trial?t('Chỉ ngưỡng thử báo pin yếu.','Only the trial threshold triggers an alert.'):
+      t('Chỉ Fleet báo pin yếu.','Only Fleet triggers an alert.');
+  } else {
+    const gap=Math.abs(actual-trial);
+    message=t('Cảnh báo thử đến '+(trial<actual?'sớm':'muộn')+' hơn '+gap+' lần đo.',
+      'The trial gives a warning '+gap+' reading'+(gap===1?'':'s')+(trial<actual?' earlier.':' later.'));
+  }
+  el('delta').textContent=message;
+}
 function showEpisodes() {
   const body=el('episodes');
   body.replaceChildren();
@@ -225,6 +275,11 @@ function render() {
     range:t('Lần đo','Readings'),low:t('Thấp nhất','Minimum'),back:t('Phục hồi','Recovery'),
     format:t('Định dạng CSV và ví dụ','CSV format and example'),
     rules:t('Một cột batteryLevel, mã UTF-8, 1–200 số nguyên từ 0 đến 100, không ghi dấu %. Tối đa 8192 byte.','One UTF-8 column named batteryLevel with 1–200 whole numbers from 0 to 100. Omit the % sign. Maximum 8192 bytes.'),
+    compareTitle:t('So sánh ngưỡng pin yếu','Compare low battery thresholds'),
+    thresholdLabel:t('Thử cảnh báo khi pin dưới','Try an alert below'),
+    below:t('Dưới','Below'),alerts:t('Số đo','Readings'),runs:t('Số đợt','Episodes'),first:t('Lần đầu','First alert'),
+    compareNote:t('Fleet dùng ngưỡng 20%. Dòng thứ hai chỉ mô phỏng, không đổi cấu hình Fleet. Các số đo liên tiếp dưới ngưỡng tính là một đợt. Dấu — nghĩa là không có cảnh báo.',
+      'Fleet uses 20%. The second row simulates a change without altering Fleet settings. Consecutive readings below the threshold form one episode. A dash means no alert.'),
     heading:t('Pin theo thứ tự ghi','Battery in recording order'),
     source:(values===sample?t('Mẫu','Sample'):'CSV')+' · '+values.length+t(' số đo',values.length===1?' reading':' readings'),
     key:t('Dưới 10% là khẩn cấp. Từ 10% đến dưới 20% là cảnh báo. Mỗi dòng được coi là tín hiệu mới của robot trực tuyến.','Below 10% is critical. From 10% to below 20% is a warning. Each row represents a fresh reading from an online robot.'),
@@ -249,13 +304,14 @@ function render() {
     row:t('Dòng '+line+' cần một số nguyên từ 0 đến 100.','Line '+line+' needs one whole number from 0 to 100.')
   })[failure] || '';
   el('panel').hidden=!!failure;
-  if (failure) { for (const id of ['rows','graph','stats','source','summary','episodes']) el(id).replaceChildren(); return; }
+  if (failure) { for (const id of ['rows','graph','stats','source','summary','episodes','alternatives','delta']) el(id).replaceChildren(); return; }
   el('stats').replaceChildren();
   for (const key of ['critical','warning','normal']) {
     const tile=add(el('stats'),'div',label(key),key);
     add(tile,'strong',values.filter(v=>severity(v)===key).length);
   }
   replay();
+  compareThresholds();
   showEpisodes();
   graph();
   rows();
@@ -286,13 +342,15 @@ el('file').onchange=async event=>{
     next=parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   } catch(e) { error=typeof e==='string'?e:'read'; }
   if(current!==request) return;
+  el('threshold').value='25';
   values=next;
   failure=error;
   resetReplay();
   el('filter').checked=false;
   render();
 };
-el('reset').onclick=()=>{ request++; values=sample; failure=''; resetReplay(); el('filter').checked=false; render(); };
+el('reset').onclick=()=>{ request++; el('threshold').value='25'; values=sample; failure=''; resetReplay(); el('filter').checked=false; render(); };
+el('threshold').onchange=compareThresholds;
 el('filter').onchange=rows;
 el('lang').onclick=()=>{ en=!en; render(); };
 window.onresize=()=>{ if(!failure) graph(); };
